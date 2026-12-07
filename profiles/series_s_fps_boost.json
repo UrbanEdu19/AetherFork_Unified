@@ -6,7 +6,7 @@
     "upscaler":  "dlss",
     "upscaler_mode":  "balanced",
     "dlss_preset":  "m",
-    "sharpening":  "0.2",
+    "sharpening":  "off",
     "motion_blur":  "off",
     "exposure":  "default",
     "gamma":  "default",

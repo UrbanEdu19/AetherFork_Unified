@@ -6,7 +6,7 @@
     "upscaler":  "dlss",
     "upscaler_mode":  "quality",
     "dlss_preset":  "m",
-    "sharpening":  "0.2",
+    "sharpening":  "off",
     "frame_rate":  60,
     "frame_generation":  "2x",
     "frame_generator":  "fsr",
