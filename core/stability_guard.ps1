@@ -121,24 +121,20 @@ function Start-AetherGame {
     $env:LARP_SHADER_REPLACE = Join-Path $binDir "shader-replace"
     $env:LARP_LANGUAGE = "pt-BR"
 
-    # Video & Upscaling
-    $env:LARP_RESOLUTION = [string]$Config.resolution
-    $env:LARP_FRAME_RATE = [string]$Config.frame_rate
-    $env:LARP_UPSCALER = [string]$Config.upscaler
-    $env:LARP_UPSCALER_SCALE = [string]$Config.upscaler_mode
+    # Video & Upscaling:
+    # Gravados em settings.ini para permitir ajuste ao vivo no menu F10 dentro do jogo!
+    # So passamos LARP_UPSCALER_SCALE se for escala numerica customizada (ex: 0.54, 0.62).
+    if ($Config.upscaler_mode -match "^\d+(\.\d+)?$") {
+        $env:LARP_UPSCALER_SCALE = [string]$Config.upscaler_mode
+    }
     $env:LARP_DLSS_PRESET = [string]$Config.dlss_preset
-    $env:LARP_SHARPENING = [string]$Config.sharpening
-    $env:LARP_FRAME_GENERATION = [string]$Config.frame_generation
-    $env:LARP_FRAME_GENERATOR = [string]$Config.frame_generator
     $env:LARP_FG_HUDLESS = if ($Config.fg_hudless) { "1" } else { "0" }
     $env:LARP_FG_PACE_MADE = if ($Config.fg_pace_made) { "1" } else { "0" }
-    $env:LARP_REFLEX = [string]$Config.reflex
     $env:LARP_DISPLAY_MODE = if ($Config.borderless) { "borderless" } else { "windowed" }
     $env:LARP_SKIP_INTRO = if ($Config.skip_intro) { "1" } else { "0" }
     $env:LARP_SKIP_BINK = [string]$Config.skip_bink
 
     # Memoria, VRAM & Anti-Pop-in
-    $env:LARP_TEXTURE_DETAIL = [string]$Config.texture_detail
     $env:LARP_KEPT_MIPS_MB = [string]$Config.kept_mips_mb
     $env:LARP_HOST_RAM_FLOOR_MB = [string]$Config.host_ram_floor_mb
     $env:LARP_OWNERLESS_VIEWS = "1048576"
@@ -157,15 +153,11 @@ function Start-AetherGame {
     $env:LARP_DESCRIPTOR_STRIPES = [string]$Config.descriptor_stripes
     if ($Config.nvapi_cvv -eq "on") { $env:LARP_CVV = "1" } elseif ($Config.nvapi_cvv -eq "off") { $env:LARP_CVV = "0" }
 
-    # Imagem & Camera / Controles
-    if ($Config.exposure -and $Config.exposure -ne "default") {
-        $env:LARP_EXPOSURE = [string]$Config.exposure
-    }
+    # Camera / Controles (exposure e first_person ficam em settings.ini para editar no F10)
     $env:LARP_MOUSE_CAMERA = [string]$Config.mouse_camera
     $env:LARP_MOUSE_CAMERA_SENS = [string]$Config.mouse_camera_sens
     $env:LARP_ADS_SENS = [string]$Config.ads_sensitivity
     $env:LARP_VEHICLE_AUTO_CENTER = [string]$Config.vehicle_auto_center
-    if ($Config.first_person) { $env:LARP_FIRST_PERSON = "1" }
 
     if ($Config.dstorage_workers -and $Config.dstorage_workers -ne "auto") {
         $env:LARP_DSTORAGE_WORKERS = [string]$Config.dstorage_workers
