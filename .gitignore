@@ -1,0 +1,14 @@
+# Dados locais, caches e logs de execucao
+runtime/cache/
+runtime/data/
+runtime/logs/
+runtime/game-dir.txt
+active_config.json
+*.log
+*.err
+*.tmp
+
+# SDKs proprietarios baixados localmente via setup-sdks.ps1
+runtime/bin/dlss/*.dll
+runtime/bin/fsr/*.dll
+runtime/bin/D3D12/*.dll
