@@ -1,4 +1,4 @@
-# core\config_manager.ps1
+﻿# core\config_manager.ps1
 # Carregamento, salvamento e sincronizacao de perfis JSON com settings.ini do runtime.
 
 function Get-AetherProfilesDir {
@@ -18,12 +18,42 @@ function Get-AetherProfilesList {
     return Get-ChildItem -LiteralPath $dir -Filter "*.json" | Sort-Object Name
 }
 
+function Set-AetherConfigDefaults {
+    param([Parameter(Mandatory = $true)]$Config)
+
+    $defaults = [ordered]@{
+        # Imagem / Nitidez
+        motion_blur                 = "off"
+        exposure                    = "default"
+        gamma                       = "default"
+        directional_shadow_quality  = "default"
+        global_illumination_quality = "default"
+        # Camera / Controles
+        mouse_camera                = "direct"
+        mouse_camera_sens           = "0.0015"
+        ads_sensitivity             = "1.0"
+        vehicle_auto_center         = "auto"
+        first_person                = $false
+        # Performance avançada
+        descriptor_stripes          = 1
+        nvapi_cvv                   = "default"
+    }
+
+    foreach ($k in $defaults.Keys) {
+        if (-not ($Config.PSObject.Properties.Name -contains $k)) {
+            $Config | Add-Member -MemberType NoteProperty -Name $k -Value $defaults[$k]
+        }
+    }
+    return $Config
+}
+
 function Import-AetherConfig {
     param(
         [Parameter(Mandatory = $true)][string]$Path
     )
     $raw = Get-Content -LiteralPath $Path -Raw -Encoding UTF8
-    return ($raw | ConvertFrom-Json)
+    $obj = $raw | ConvertFrom-Json
+    return (Set-AetherConfigDefaults -Config $obj)
 }
 
 function Export-AetherConfig {
@@ -53,9 +83,16 @@ function Sync-AetherSettingsIni {
         [Parameter(Mandatory = $true)]$Config
     )
 
+    $Config = Set-AetherConfigDefaults -Config $Config
     $dataDir = Join-Path $RootDir "runtime\data\7952987A"
     New-Item -ItemType Directory -Force -Path $dataDir | Out-Null
     $iniPath = Join-Path $dataDir "settings.ini"
+
+    $upscalerModeIni = $Config.upscaler_mode
+    if ($upscalerModeIni -match "^\d+(\.\d+)?$") {
+        # settings.ini aceita nomes simbolicos; o valor float exato vai por LARP_UPSCALER_SCALE
+        $upscalerModeIni = "balanced"
+    }
 
     $lines = @(
         "; Gerado automaticamente pelo AetherFork Unified (config_manager.ps1)",
@@ -64,12 +101,21 @@ function Sync-AetherSettingsIni {
         "resolution = $($Config.resolution)",
         "frame_rate = $($Config.frame_rate)",
         "upscaler = $($Config.upscaler)",
-        "upscaler_mode = $($Config.upscaler_mode)",
+        "upscaler_mode = $upscalerModeIni",
         "upscaler_sharpening = $($Config.sharpening)",
+        "exposure = $($Config.exposure)",
         "frame_generation = $($Config.frame_generation)",
         "frame_generator = $($Config.frame_generator)",
         "reflex = $($Config.reflex)",
         "texture_detail = $($Config.texture_detail)",
+        "nvapi_cvv = $($Config.nvapi_cvv)",
+        "first_person = $(if ($Config.first_person) { 'on' } else { 'off' })",
+        "motion_blur = $($Config.motion_blur)",
+        "gamma = $($Config.gamma)",
+        "",
+        "[untested]",
+        "directional_shadow_quality = $($Config.directional_shadow_quality)",
+        "global_illumination_quality = $($Config.global_illumination_quality)",
         "",
         "[layer]",
         "keep_graphics_pipelines = off"

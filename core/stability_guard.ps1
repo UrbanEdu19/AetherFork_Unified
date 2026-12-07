@@ -107,6 +107,7 @@ function Start-AetherGame {
     $logsDir = Join-Path $RootDir "runtime\logs"
     New-Item -ItemType Directory -Force -Path $cacheDir, $dataDir, $logsDir | Out-Null
 
+    $Config = Set-AetherConfigDefaults -Config $Config
     $null = Sync-AetherSettingsIni -RootDir $RootDir -Config $Config
 
     # Limpa variaveis LARP_* herdadas para evitar contaminacao
@@ -153,6 +154,18 @@ function Start-AetherGame {
     $env:LARP_TEXTURE_AT_CACHE = if ($Config.texture_at_cache) { "1" } else { "0" }
     $env:LARP_COPY_MEMO = if ($Config.copy_memo) { "1" } else { "0" }
     $env:LARP_AUDIO_LOCK = if ($Config.audio_lock) { "1" } else { "0" }
+    $env:LARP_DESCRIPTOR_STRIPES = [string]$Config.descriptor_stripes
+    if ($Config.nvapi_cvv -eq "on") { $env:LARP_CVV = "1" } elseif ($Config.nvapi_cvv -eq "off") { $env:LARP_CVV = "0" }
+
+    # Imagem & Camera / Controles
+    if ($Config.exposure -and $Config.exposure -ne "default") {
+        $env:LARP_EXPOSURE = [string]$Config.exposure
+    }
+    $env:LARP_MOUSE_CAMERA = [string]$Config.mouse_camera
+    $env:LARP_MOUSE_CAMERA_SENS = [string]$Config.mouse_camera_sens
+    $env:LARP_ADS_SENS = [string]$Config.ads_sensitivity
+    $env:LARP_VEHICLE_AUTO_CENTER = [string]$Config.vehicle_auto_center
+    if ($Config.first_person) { $env:LARP_FIRST_PERSON = "1" }
 
     if ($Config.dstorage_workers -and $Config.dstorage_workers -ne "auto") {
         $env:LARP_DSTORAGE_WORKERS = [string]$Config.dstorage_workers

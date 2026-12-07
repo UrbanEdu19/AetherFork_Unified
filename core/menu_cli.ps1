@@ -82,22 +82,32 @@ function Show-Header {
 function Menu-Video {
     while ($true) {
         Show-Header
-        Write-Host "  [CONFIGURACAO 1: PERFIL BASE, RESOLUCAO & UPSCALER]" -ForegroundColor Yellow
+        Write-Host "  [CONFIGURACAO 1: PERFIL BASE, RESOLUCAO, NITIDEZ & IMAGEM]" -ForegroundColor Yellow
         Write-Host "  1. Console Base          : $($script:Config.console)"
         Write-Host "  2. Resolucao de Saida    : $($script:Config.resolution)"
         Write-Host "  3. Upscaler              : $($script:Config.upscaler)"
-        Write-Host "  4. Modo do Upscaler      : $($script:Config.upscaler_mode)"
+        Write-Host "  4. Modo / Escala Interna : $($script:Config.upscaler_mode)"
         Write-Host "  5. Preset DLSS           : $($script:Config.dlss_preset)"
         Write-Host "  6. Nitidez (Sharpening)  : $($script:Config.sharpening)"
+        Write-Host "  7. Motion Blur           : $($script:Config.motion_blur)"
+        Write-Host "  8. Exposicao (EV)        : $($script:Config.exposure)"
+        Write-Host "  9. Gamma (15=Padrao)     : $($script:Config.gamma)"
+        Write-Host "  S. Qualidade Sombras Sol : $($script:Config.directional_shadow_quality)"
+        Write-Host "  I. Iluminacao Global (GI): $($script:Config.global_illumination_quality)"
         Write-Host "  0. Voltar"
         $c = Read-Host "`nEscolha"
-        switch ($c) {
+        switch ($c.ToUpperInvariant()) {
             "1" { $script:Config.console = Read-ChoiceFromList "Console Base" @("series-s", "series-x") $script:Config.console; Save-Active }
             "2" { $script:Config.resolution = Read-ChoiceFromList "Resolucao" @("1280x720", "1664x936", "1920x1080", "2560x1440", "3440x1440", "3840x2160") $script:Config.resolution; Save-Active }
             "3" { $script:Config.upscaler = Read-ChoiceFromList "Upscaler" @("dlss", "fsr", "dittosr", "off") $script:Config.upscaler; Save-Active }
-            "4" { $script:Config.upscaler_mode = Read-ChoiceFromList "Modo Upscaler" @("ultra performance", "performance", "balanced", "quality", "ultra quality", "native") $script:Config.upscaler_mode; Save-Active }
+            "4" { $script:Config.upscaler_mode = Read-ChoiceFromList "Modo / Escala (0.54=FPS Boost, 0.62=Sweet Spot)" @("ultra performance", "performance", "0.54", "balanced", "0.62", "quality", "ultra quality", "native") $script:Config.upscaler_mode; Save-Active }
             "5" { $script:Config.dlss_preset = Read-ChoiceFromList "DLSS Preset" @("k", "m", "j", "f", "e") $script:Config.dlss_preset; Save-Active }
-            "6" { $script:Config.sharpening = Read-ChoiceFromList "Sharpening" @("off", "0.2", "0.3", "0.35", "0.4", "0.5", "0.7") $script:Config.sharpening; Save-Active }
+            "6" { $script:Config.sharpening = Read-ChoiceFromList "Sharpening" @("off", "0.2", "0.35", "0.45", "0.55", "0.65", "0.8") $script:Config.sharpening; Save-Active }
+            "7" { $script:Config.motion_blur = Read-ChoiceFromList "Motion Blur" @("off", "on") $script:Config.motion_blur; Save-Active }
+            "8" { $script:Config.exposure = Read-ChoiceFromList "Exposicao (EV)" @("default", "-0.5", "-0.25", "0.0", "+0.25", "+0.5", "+1.0") $script:Config.exposure; Save-Active }
+            "9" { $script:Config.gamma = Read-ChoiceFromList "Gamma (menor=mais contraste)" @("default", "12", "14", "15", "17", "19") $script:Config.gamma; Save-Active }
+            "S" { $script:Config.directional_shadow_quality = Read-ChoiceFromList "Sombras do Sol" @("default", "low", "medium", "high", "ultra") $script:Config.directional_shadow_quality; Save-Active }
+            "I" { $script:Config.global_illumination_quality = Read-ChoiceFromList "Iluminacao Global" @("default", "low", "medium", "high", "ultra") $script:Config.global_illumination_quality; Save-Active }
             "0" { return }
         }
     }
@@ -136,6 +146,8 @@ function Menu-Performance {
         Write-Host "  5. Pipeline Wait (ms)    : $($script:Config.pipeline_wait_ms) (0-16 ms, reduz micro-stutter)"
         Write-Host "  6. DirectStorage Workers : $($script:Config.dstorage_workers)"
         Write-Host "  7. Preload Threads       : $($script:Config.preload_threads)"
+        Write-Host "  8. Descriptor Stripes    : $($script:Config.descriptor_stripes) (1=1024 locks, reduz contencao)"
+        Write-Host "  9. NVAPI CVV (ReBAR)     : $($script:Config.nvapi_cvv)"
         Write-Host "  0. Voltar"
         $c = Read-Host "`nEscolha"
         switch ($c) {
@@ -146,6 +158,30 @@ function Menu-Performance {
             "5" { $script:Config.pipeline_wait_ms = Read-IntInRange "Pipeline Wait por Frame (ms)" 0 16 ([int]$script:Config.pipeline_wait_ms); Save-Active }
             "6" { $script:Config.dstorage_workers = Read-ChoiceFromList "DirectStorage Workers" @("auto", "2", "4", "6", "8", "12") ([string]$script:Config.dstorage_workers); Save-Active }
             "7" { $script:Config.preload_threads = Read-ChoiceFromList "Preload Threads" @("auto", "low", "medium", "high", "max") ([string]$script:Config.preload_threads); Save-Active }
+            "8" { $script:Config.descriptor_stripes = [int](Read-ChoiceFromList "Descriptor Stripes" @("0", "1", "2") ([string]$script:Config.descriptor_stripes)); Save-Active }
+            "9" { $script:Config.nvapi_cvv = Read-ChoiceFromList "NVAPI CVV (ReBAR)" @("default", "off", "on") $script:Config.nvapi_cvv; Save-Active }
+            "0" { return }
+        }
+    }
+}
+
+function Menu-Camera {
+    while ($true) {
+        Show-Header
+        Write-Host "  [CONFIGURACAO DE CAMERA & CONTROLES]" -ForegroundColor Yellow
+        Write-Host "  1. Modo Camera Mouse     : $($script:Config.mouse_camera) (direct = 1:1 nativa)"
+        Write-Host "  2. Sensibilidade Mouse   : $($script:Config.mouse_camera_sens)"
+        Write-Host "  3. Sensibilidade Mira ADS: $($script:Config.ads_sensitivity)"
+        Write-Host "  4. Auto-Centralizar Carro: $($script:Config.vehicle_auto_center)"
+        Write-Host "  5. Iniciar em 1a Pessoa  : $($script:Config.first_person) (F7 alterna no jogo)"
+        Write-Host "  0. Voltar"
+        $c = Read-Host "`nEscolha"
+        switch ($c) {
+            "1" { $script:Config.mouse_camera = Read-ChoiceFromList "Modo Camera Mouse" @("direct", "stick") $script:Config.mouse_camera; Save-Active }
+            "2" { $script:Config.mouse_camera_sens = Read-ChoiceFromList "Sensibilidade Camera Mouse" @("0.0010", "0.0015", "0.0020", "0.0025", "0.0035") $script:Config.mouse_camera_sens; Save-Active }
+            "3" { $script:Config.ads_sensitivity = Read-ChoiceFromList "Sensibilidade Mira (ADS)" @("0.6", "0.8", "1.0", "1.2", "1.5") $script:Config.ads_sensitivity; Save-Active }
+            "4" { $script:Config.vehicle_auto_center = Read-ChoiceFromList "Auto-Centralizar Camera no Carro" @("auto", "off", "on") $script:Config.vehicle_auto_center; Save-Active }
+            "5" { $script:Config.first_person = Toggle-Bool $script:Config.first_person; Save-Active }
             "0" { return }
         }
     }
@@ -227,6 +263,7 @@ while ($true) {
     Write-Host "  3. Configurar Memoria, VRAM & Anti-Pop-in"
     Write-Host "  4. Configurar FPS, Frame Gen, Pacing & Threads"
     Write-Host "  5. Configurar Estabilidade, Protecoes & Logs"
+    Write-Host "  C. Configurar Camera, Sensibilidade & 1a Pessoa"
     Write-Host "  6. Carregar / Salvar Perfis (Series S, Series X Safe, Hibrido, Custom)"
     Write-Host "  7. Corrigir NVIDIA Shader Heap para 2048 MiB (Anti-0x887A0005)"
     Write-Host "  8. Pre-compilar Pipelines (LARP_PRELOAD=1)"
@@ -244,6 +281,7 @@ while ($true) {
         "3" { Menu-Memory }
         "4" { Menu-Performance }
         "5" { Menu-Stability }
+        "C" { Menu-Camera }
         "6" { Menu-Profiles }
         "7" {
             if ($script:Hw.IsNvidia) {
