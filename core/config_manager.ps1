@@ -37,6 +37,7 @@ function Set-AetherConfigDefaults {
         # Performance avançada
         descriptor_stripes          = 1
         nvapi_cvv                   = "default"
+        skip_bink                   = "0"
     }
 
     foreach ($k in $defaults.Keys) {

@@ -101,8 +101,8 @@ function Menu-Video {
             "2" { $script:Config.resolution = Read-ChoiceFromList "Resolucao" @("1280x720", "1664x936", "1920x1080", "2560x1440", "3440x1440", "3840x2160") $script:Config.resolution; Save-Active }
             "3" { $script:Config.upscaler = Read-ChoiceFromList "Upscaler" @("dlss", "fsr", "dittosr", "off") $script:Config.upscaler; Save-Active }
             "4" { $script:Config.upscaler_mode = Read-ChoiceFromList "Modo / Escala (0.54=FPS Boost, 0.62=Sweet Spot)" @("ultra performance", "performance", "0.54", "balanced", "0.62", "quality", "ultra quality", "native") $script:Config.upscaler_mode; Save-Active }
-            "5" { $script:Config.dlss_preset = Read-ChoiceFromList "DLSS Preset" @("k", "m", "j", "f", "e") $script:Config.dlss_preset; Save-Active }
-            "6" { $script:Config.sharpening = Read-ChoiceFromList "Sharpening" @("off", "0.2", "0.35", "0.45", "0.55", "0.65", "0.8") $script:Config.sharpening; Save-Active }
+            "5" { $script:Config.dlss_preset = Read-ChoiceFromList "DLSS Preset (m=menos halo/fios, k=mais nitido)" @("m", "k", "j", "f", "e") $script:Config.dlss_preset; Save-Active }
+            "6" { $script:Config.sharpening = Read-ChoiceFromList "Sharpening (0.1-0.2 evita halo no ceu)" @("off", "0.1", "0.2", "0.3", "0.4", "0.5", "0.7") $script:Config.sharpening; Save-Active }
             "7" { $script:Config.motion_blur = Read-ChoiceFromList "Motion Blur" @("off", "on") $script:Config.motion_blur; Save-Active }
             "8" { $script:Config.exposure = Read-ChoiceFromList "Exposicao (EV)" @("default", "-0.5", "-0.25", "0.0", "+0.25", "+0.5", "+1.0") $script:Config.exposure; Save-Active }
             "9" { $script:Config.gamma = Read-ChoiceFromList "Gamma (menor=mais contraste)" @("default", "12", "14", "15", "17", "19") $script:Config.gamma; Save-Active }
@@ -201,10 +201,11 @@ function Menu-Stability {
         Write-Host "  6. Watchdog 30s do Jogo           : $($script:Config.title_watchdog)"
         Write-Host "  7. Overlay de Performance (F9)    : $($script:Config.perf_overlay)"
         Write-Host "  8. Modo Borderless                : $($script:Config.borderless)"
-        Write-Host "  9. Pular Intro                    : $($script:Config.skip_intro)"
+        Write-Host "  9. Pular Intro (-skipToIIS)       : $($script:Config.skip_intro)"
+        Write-Host "  B. Pular Videos Bink (TV verde!)  : $($script:Config.skip_bink) (0=recomendado)"
         Write-Host "  0. Voltar"
         $c = Read-Host "`nEscolha"
-        switch ($c) {
+        switch ($c.ToUpperInvariant()) {
             "1" { $script:Config.d3d12_dred = Toggle-Bool $script:Config.d3d12_dred; Save-Active }
             "2" { $script:Config.keep_drawn_pipelines = Toggle-Bool $script:Config.keep_drawn_pipelines; Save-Active }
             "3" { $script:Config.texture_at_cache = Toggle-Bool $script:Config.texture_at_cache; Save-Active }
@@ -214,6 +215,7 @@ function Menu-Stability {
             "7" { $script:Config.perf_overlay = Read-ChoiceFromList "Overlay inicial" @("off", "mini", "medium") $script:Config.perf_overlay; Save-Active }
             "8" { $script:Config.borderless = Toggle-Bool $script:Config.borderless; Save-Active }
             "9" { $script:Config.skip_intro = Toggle-Bool $script:Config.skip_intro; Save-Active }
+            "B" { $script:Config.skip_bink = Read-ChoiceFromList "Skip Bink (0 mantem TV funcionando)" @("0", "1", "all") $script:Config.skip_bink; Save-Active }
             "0" { return }
         }
     }
