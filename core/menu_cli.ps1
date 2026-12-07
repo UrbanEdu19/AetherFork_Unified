@@ -148,9 +148,10 @@ function Menu-Performance {
         Write-Host "  7. Preload Threads       : $($script:Config.preload_threads)"
         Write-Host "  8. Descriptor Stripes    : $($script:Config.descriptor_stripes) (1=1024 locks, reduz contencao)"
         Write-Host "  9. NVAPI CVV (ReBAR)     : $($script:Config.nvapi_cvv)"
+        Write-Host "  H. FG HUDLess (Sem UI)   : $($script:Config.fg_hudless) (desligue se houver artefatos pretos)"
         Write-Host "  0. Voltar"
         $c = Read-Host "`nEscolha"
-        switch ($c) {
+        switch ($c.ToUpperInvariant()) {
             "1" { $script:Config.frame_rate = [int](Read-ChoiceFromList "Limite de FPS" @("30", "40", "60") ([string]$script:Config.frame_rate)); Save-Active }
             "2" { $script:Config.frame_generation = Read-ChoiceFromList "Frame Generation" @("off", "2x", "3x", "4x") $script:Config.frame_generation; Save-Active }
             "3" { $script:Config.frame_generator = Read-ChoiceFromList "Gerador de Frames" @("fsr", "dlss", "mvfg", "ditto") $script:Config.frame_generator; Save-Active }
@@ -160,6 +161,7 @@ function Menu-Performance {
             "7" { $script:Config.preload_threads = Read-ChoiceFromList "Preload Threads" @("auto", "low", "medium", "high", "max") ([string]$script:Config.preload_threads); Save-Active }
             "8" { $script:Config.descriptor_stripes = [int](Read-ChoiceFromList "Descriptor Stripes" @("0", "1", "2") ([string]$script:Config.descriptor_stripes)); Save-Active }
             "9" { $script:Config.nvapi_cvv = Read-ChoiceFromList "NVAPI CVV (ReBAR)" @("default", "off", "on") $script:Config.nvapi_cvv; Save-Active }
+            "H" { $script:Config.fg_hudless = Toggle-Bool $script:Config.fg_hudless; Save-Active }
             "0" { return }
         }
     }
