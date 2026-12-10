@@ -10,6 +10,7 @@ function Get-AetherHardwareInfo {
         GpuName           = "Desconhecida"
         VramMb            = 0
         IsNvidia          = $false
+        IsAmd             = $false
         RamGb             = 16
         CommitLimitGb     = 0
         CommitTotalGb     = 0
@@ -20,6 +21,9 @@ function Get-AetherHardwareInfo {
         GameExeExists     = $false
         TtdbGraphicsOk    = $false
         LarpExePath       = (Join-Path $RootDir "runtime\bin\larp.exe")
+        HagsEnabled       = $true
+        GpuPrefHighPerf   = $true
+        ConflictingApps   = @()
     }
 
     # 1. GPU via nvidia-smi (preferencial) ou WMI
@@ -46,6 +50,8 @@ function Get-AetherHardwareInfo {
                 }
                 if ($gpu.Name -match "NVIDIA|GeForce|RTX|GTX") {
                     $info.IsNvidia = $true
+                } elseif ($gpu.Name -match "AMD|Radeon") {
+                    $info.IsAmd = $true
                 }
             }
         } catch {}
@@ -65,18 +71,47 @@ function Get-AetherHardwareInfo {
         }
     } catch {}
 
-    # 3. NVIDIA Shader Heap via larp.exe nv-profile
+    # 3. NVIDIA Shader Heap via vodka/larp.exe nvprofile (exit 0 = elevado/2048+, exit 2 = precisa UAC/512)
     if ($info.IsNvidia -and (Test-Path -LiteralPath $info.LarpExePath)) {
         try {
-            $nvOut = (& $info.LarpExePath nv-profile 2>&1) -join "`n"
+            $nvOut = (& $info.LarpExePath nvprofile 2>&1) -join "`n"
+            $nvExit = $LASTEXITCODE
             $info.NvShaderHeapText = $nvOut.Trim()
-            if ($nvOut -match "(\d+)\s*MiB") {
+            if ($nvExit -eq 0) {
+                $info.NvShaderHeapMb = 2048
+            } elseif ($nvExit -eq 2) {
+                $info.NvShaderHeapMb = 512
+            } elseif ($nvOut -match "(\d+)\s*MiB") {
                 $info.NvShaderHeapMb = [int]$Matches[1]
             } elseif ($nvOut -match "default|512|none|not set|no profile") {
                 $info.NvShaderHeapMb = 512
             }
         } catch {}
     }
+
+    # 3b. HAGS (Hardware-Accelerated GPU Scheduling) e Preferencia de GPU no Windows
+    if ($info.IsNvidia) {
+        try {
+            $gdKey = "HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers"
+            $hwSch = (Get-ItemProperty -Path $gdKey -Name "HwSchMode" -ErrorAction SilentlyContinue).HwSchMode
+            $info.HagsEnabled = ($hwSch -eq 2)
+        } catch {}
+    }
+    try {
+        $prefKey = "HKCU:\Software\Microsoft\DirectX\UserGpuPreferences"
+        $prefVal = (Get-ItemProperty -Path $prefKey -Name $info.LarpExePath -ErrorAction SilentlyContinue).($info.LarpExePath)
+        $adapters = @(Get-CimInstance Win32_VideoController -ErrorAction SilentlyContinue)
+        if ($adapters.Count -ge 2) {
+            $info.GpuPrefHighPerf = ($prefVal -and $prefVal -match "GpuPreference=2")
+        }
+    } catch {}
+
+    # 3c. Overlays e remappers conflitantes (inspirado em vodka-main pcsetup.rs)
+    try {
+        $procs = @(Get-Process -ErrorAction SilentlyContinue | Select-Object -ExpandProperty ProcessName)
+        $suspects = @("DS4Windows", "reWASD", "RTSS", "RivaTuner", "MSIAfterburner", "SpecialK", "Medal", "Overwolf")
+        $info.ConflictingApps = @($suspects | Where-Object { $procs -contains $_ })
+    } catch {}
 
     # 4. Caminho do jogo e integridade basica
     $gameDirFile = Join-Path $RootDir "runtime\game-dir.txt"

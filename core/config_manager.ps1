@@ -22,22 +22,55 @@ function Set-AetherConfigDefaults {
     param([Parameter(Mandatory = $true)]$Config)
 
     $defaults = [ordered]@{
-        # Imagem / Nitidez
+        # Imagem / Nitidez / HDR / Ultrawide
         motion_blur                 = "off"
         exposure                    = "default"
         gamma                       = "default"
         directional_shadow_quality  = "default"
         global_illumination_quality = "default"
-        # Camera / Controles
+        hdr                         = $false
+        hdr_max_nits                = "auto"
+        hdr_paper_white             = 150
+        no_tearing                  = $false
+        hud_placement               = "centered"
+        hud_scale                   = "100%"
+        upscaler_sharpener          = "rcas"
+        ray_reconstruction          = "off"
+        depth_of_field              = $true
+        vignette                    = $true
+        aim_vignette                = $true
+        dark_edges                  = $true
+        heat_haze                   = $true
+        ultrawide                   = $false
+        # Camera / Controles / DualSense
         mouse_camera                = "direct"
         mouse_camera_sens           = "0.0015"
         ads_sensitivity             = "1.0"
         vehicle_auto_center         = "auto"
         first_person                = $false
-        # Performance avançada
+        ds_haptics                  = $true
+        ds_touchpad                 = "auto"
+        # Performance avançada / Memoria / Stream (incl. VODKA)
         descriptor_stripes          = 1
         nvapi_cvv                   = "default"
         skip_bink                   = "0"
+        dstorage_staging_mb         = "64"
+        fg_backend                  = "ngx"
+        mfg_unlocker                = $false
+        reflex_sleep                = $true
+        wait_spin_us                = 20
+        nvidia_shadow_replace       = "auto"
+        residency_priority          = $true
+        ownerless_views             = 1048576
+        memory_orphans              = $true
+        warm_manifest               = $true
+        opt_release_held            = $true
+        fast_heap_tables            = $true
+        dsp_reverb                  = $true
+        amd_glass_prepass           = $false
+        driver_cache_trim           = $true
+        audio_async                 = $true
+        rt_fast_trace               = $true
     }
 
     foreach ($k in $defaults.Keys) {
@@ -100,17 +133,25 @@ function Sync-AetherSettingsIni {
         "[picture]",
         "language = pt-BR",
         "resolution = $($Config.resolution)",
+        "display_mode = $(if ($Config.borderless) { 'borderless' } else { 'windowed' })",
+        "hdr = $(if ($Config.hdr) { 'on' } else { 'off' })",
         "frame_rate = $($Config.frame_rate)",
         "upscaler = $($Config.upscaler)",
         "upscaler_mode = $upscalerModeIni",
         "upscaler_sharpening = $($Config.sharpening)",
+        "upscaler_sharpener = $($Config.upscaler_sharpener)",
+        "ray_reconstruction = $($Config.ray_reconstruction)",
         "exposure = $($Config.exposure)",
         "frame_generation = $($Config.frame_generation)",
         "frame_generator = $($Config.frame_generator)",
         "reflex = $($Config.reflex)",
         "texture_detail = $($Config.texture_detail)",
-        "nvapi_cvv = $($Config.nvapi_cvv)",
+        "depth_of_field = $(if ($Config.depth_of_field) { 'on' } else { 'off' })",
         "first_person = $(if ($Config.first_person) { 'on' } else { 'off' })",
+        "vignette = $(if ($Config.vignette) { 'on' } else { 'off' })",
+        "aim_vignette = $(if ($Config.aim_vignette) { 'on' } else { 'off' })",
+        "dark_edges = $(if ($Config.dark_edges) { 'on' } else { 'off' })",
+        "heat_haze = $(if ($Config.heat_haze) { 'on' } else { 'off' })",
         "motion_blur = $($Config.motion_blur)",
         "gamma = $($Config.gamma)",
         "",

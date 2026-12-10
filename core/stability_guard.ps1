@@ -6,11 +6,11 @@ function Invoke-AetherNvProfileFix {
         [Parameter(Mandatory = $true)][string]$LarpExePath,
         [int]$SizeMb = 2048
     )
-    Write-Host "`nSolicitando elevacao (UAC) para configurar NVIDIA Shader Heap para $SizeMb MiB..." -ForegroundColor Yellow
+    Write-Host "`nSolicitando elevacao (UAC) para configurar NVIDIA Shader Heap ($SizeMb MiB)..." -ForegroundColor Yellow
     try {
-        $p = Start-Process -FilePath $LarpExePath -ArgumentList "nv-profile --mb $SizeMb" -Verb RunAs -PassThru -Wait
-        if ($p.ExitCode -eq 0) {
-            Write-Host "NVIDIA Shader Heap atualizado para $SizeMb MiB com sucesso!" -ForegroundColor Green
+        $p = Start-Process -FilePath $LarpExePath -ArgumentList "nvprofile" -Verb RunAs -PassThru -Wait
+        if ($p.ExitCode -eq 0 -or $p.ExitCode -eq 3) {
+            Write-Host "NVIDIA Shader Heap atualizado com sucesso!" -ForegroundColor Green
             return $true
         } else {
             Write-Host "Falha ao atualizar NVIDIA Shader Heap (ExitCode: $($p.ExitCode))." -ForegroundColor Red
@@ -77,6 +77,16 @@ function Test-AetherPreFlight {
         $Config.upscaler_mode = "quality"
     }
 
+    if ($Hw.IsNvidia -and -not $Hw.HagsEnabled) {
+        $warnings += "Agendamento de GPU acelerado por hardware (HAGS) esta desativado; recomendado ativar no Windows para DLSS Frame Generation e menor latencia."
+    }
+    if (-not $Hw.GpuPrefHighPerf) {
+        $warnings += "Mais de uma GPU detectada e $($Hw.LarpExePath) nao esta forcado para 'Alto Desempenho' nas Configuracoes Graficas do Windows (risco de 0xC0000409)."
+    }
+    if ($Hw.ConflictingApps -and $Hw.ConflictingApps.Count -gt 0) {
+        $warnings += "Apps/overlays ativos que podem causar conflito ou queda de FPS: $($Hw.ConflictingApps -join ', ')."
+    }
+
     return [PSCustomObject]@{
         Ok       = ($errors.Count -eq 0)
         Errors   = $errors
@@ -118,46 +128,103 @@ function Start-AetherGame {
     $env:LARP_DATA_DIR = $dataDir
     $env:LARP_DLSS_PATH = Join-Path $binDir "dlss"
     $env:LARP_FSR_PATH = Join-Path $binDir "fsr"
+    $slDir = Join-Path $binDir "streamline"
+    if (Test-Path -LiteralPath $slDir) {
+        $env:LARP_STREAMLINE_DIR = $slDir
+    }
+    $mfgDll = Join-Path $binDir "mfg\MFGUnlocker.dll"
+    if ($Config.mfg_unlocker -and (Test-Path -LiteralPath $mfgDll)) {
+        $env:LARP_MFG_UNLOCKER = $mfgDll
+    }
     $env:LARP_SHADER_REPLACE = Join-Path $binDir "shader-replace"
     $env:LARP_LANGUAGE = "pt-BR"
 
     # Video & Upscaling:
-    # Gravados em settings.ini para permitir ajuste ao vivo no menu F10 dentro do jogo!
+    # No VODKA, a resolucao precisa ser passada via LARP_RESOLUTION (a linha resolution do settings.ini e ignorada).
+    if ($Config.resolution) {
+        $env:LARP_RESOLUTION = [string]$Config.resolution
+    }
+    # Demais opcoes vao em settings.ini para permitir ajuste ao vivo no menu F10 dentro do jogo!
     # So passamos LARP_UPSCALER_SCALE se for escala numerica customizada (ex: 0.54, 0.62).
     if ($Config.upscaler_mode -match "^\d+(\.\d+)?$") {
         $env:LARP_UPSCALER_SCALE = [string]$Config.upscaler_mode
     }
     $env:LARP_DLSS_PRESET = [string]$Config.dlss_preset
+    $env:LARP_SHARPENER = [string]$Config.upscaler_sharpener
+    $env:LARP_RR = if ($Config.ray_reconstruction -eq "on") { "1" } else { "0" }
+    $env:LARP_DEPTH_OF_FIELD = if ($Config.depth_of_field) { "1" } else { "0" }
+    $env:LARP_VIGNETTE = if ($Config.vignette) { "1" } else { "0" }
+    $env:LARP_AIM_VIGNETTE = if ($Config.aim_vignette) { "1" } else { "0" }
+    $env:LARP_DARK_EDGES = if ($Config.dark_edges) { "1" } else { "0" }
+    $env:LARP_HEAT_HAZE = if ($Config.heat_haze) { "1" } else { "0" }
+    $env:LARP_ULTRAWIDE = if ($Config.ultrawide) { "1" } else { "0" }
     $env:LARP_FG_HUDLESS = if ($Config.fg_hudless) { "1" } else { "0" }
     $env:LARP_FG_PACE_MADE = if ($Config.fg_pace_made) { "1" } else { "0" }
     $env:LARP_DISPLAY_MODE = if ($Config.borderless) { "borderless" } else { "windowed" }
+    $env:LARP_NO_TEARING = if ($Config.no_tearing) { "1" } else { "0" }
+    $env:LARP_HDR = if ($Config.hdr) { "1" } else { "0" }
+    if ($Config.hdr -and $Config.hdr_max_nits -and $Config.hdr_max_nits -ne "auto") {
+        $env:LARP_HDR_MAX_NITS = [string]$Config.hdr_max_nits
+    }
+    if ($Config.hdr -and $Config.hdr_paper_white) {
+        $env:LARP_HDR_PAPER_WHITE = [string]$Config.hdr_paper_white
+    }
+    $env:LARP_HUD_PLACEMENT = [string]$Config.hud_placement
+    $env:LARP_HUD_SCALE = [string]$Config.hud_scale
+    $env:LARP_FG_BACKEND = [string]$Config.fg_backend
+    $env:LARP_REFLEX_SLEEP = if ($Config.reflex_sleep) { "1" } else { "0" }
+    $env:LARP_NVIDIA_SHADOW_REPLACE = [string]$Config.nvidia_shadow_replace
     $env:LARP_SKIP_INTRO = if ($Config.skip_intro) { "1" } else { "0" }
     $env:LARP_SKIP_BINK = [string]$Config.skip_bink
 
     # Memoria, VRAM & Anti-Pop-in
     $env:LARP_KEPT_MIPS_MB = [string]$Config.kept_mips_mb
     $env:LARP_HOST_RAM_FLOOR_MB = [string]$Config.host_ram_floor_mb
-    $env:LARP_OWNERLESS_VIEWS = "1048576"
-    $env:LARP_RESIDENCY_PRIORITY = "1"
+    $env:LARP_OWNERLESS_VIEWS = [string]$Config.ownerless_views
+    $env:LARP_RESIDENCY_PRIORITY = if ($Config.residency_priority) { "1" } else { "0" }
+    $env:LARP_MEMORY_ORPHANS = if ($Config.memory_orphans) { "1" } else { "0" }
     $env:LARP_OPT_COPY_BATCH = "1"
     $env:LARP_OPT_VIEW_MIRROR = "1"
     $env:LARP_OPT_LIST_REUSE = "1"
+    $env:LARP_OPT_RELEASE_HELD = if ($Config.opt_release_held) { "1" } else { "0" }
+    $env:LARP_FAST_HEAP_TABLES = if ($Config.fast_heap_tables) { "1" } else { "0" }
+    if ($Config.dstorage_staging_mb -and $Config.dstorage_staging_mb -ne "auto") {
+        $env:LARP_DSTORAGE_STAGING_MB = [string]$Config.dstorage_staging_mb
+    }
 
     # Pipelines, Threads & Estabilidade
     $env:LARP_PIPELINE_WAIT_MS = [string]$Config.pipeline_wait_ms
+    $env:LARP_WAIT_SPIN_US = [string]$Config.wait_spin_us
+    $env:LARP_WARM_MANIFEST = if ($Config.warm_manifest) { "1" } else { "0" }
     $env:LARP_KEEP_DRAWN_PIPELINES = if ($Config.keep_drawn_pipelines) { "1" } else { "0" }
     $env:LARP_KEEP_WORLD_LOAD = if ($Config.keep_world_load) { "1" } else { "0" }
     $env:LARP_TEXTURE_AT_CACHE = if ($Config.texture_at_cache) { "1" } else { "0" }
     $env:LARP_COPY_MEMO = if ($Config.copy_memo) { "1" } else { "0" }
     $env:LARP_AUDIO_LOCK = if ($Config.audio_lock) { "1" } else { "0" }
+    $env:LARP_DSP_REVERB = if ($Config.dsp_reverb) { "1" } else { "0" }
     $env:LARP_DESCRIPTOR_STRIPES = [string]$Config.descriptor_stripes
     if ($Config.nvapi_cvv -eq "on") { $env:LARP_CVV = "1" } elseif ($Config.nvapi_cvv -eq "off") { $env:LARP_CVV = "0" }
+    if ($Hw.IsAmd) {
+        $env:LARP_AMD_GLASS_PREPASS = if ($Config.amd_glass_prepass) { "1" } else { "0" }
+    }
 
-    # Camera / Controles (exposure e first_person ficam em settings.ini para editar no F10)
+    # Camera / Controles / DualSense
     $env:LARP_MOUSE_CAMERA = [string]$Config.mouse_camera
     $env:LARP_MOUSE_CAMERA_SENS = [string]$Config.mouse_camera_sens
     $env:LARP_ADS_SENS = [string]$Config.ads_sensitivity
     $env:LARP_VEHICLE_AUTO_CENTER = [string]$Config.vehicle_auto_center
+    $env:LARP_DS_HAPTICS = if ($Config.ds_haptics) { "1" } else { "0" }
+    $env:LARP_DS_TOUCHPAD = [string]$Config.ds_touchpad
+
+    # Log de sistema (inspirado no larp-amd)
+    $sysLogPath = Join-Path $logsDir "system.log"
+    $sysInfo = @(
+        "Timestamp: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')",
+        "GPU: $($Hw.GpuName) | VRAM: $($Hw.VramMb) MB | NVIDIA=$($Hw.IsNvidia) | AMD=$($Hw.IsAmd)",
+        "CPU Threads: $($Hw.CpuThreads) | RAM: $($Hw.RamGb) GB | Commit Limit: $($Hw.CommitLimitGb) GB",
+        "Profile: $($Config.profile_name) | Console: $($Config.console) | Res: $($Config.resolution)"
+    )
+    Set-Content -LiteralPath $sysLogPath -Value ($sysInfo -join "`r`n") -Encoding UTF8
 
     if ($Config.dstorage_workers -and $Config.dstorage_workers -ne "auto") {
         $env:LARP_DSTORAGE_WORKERS = [string]$Config.dstorage_workers
@@ -166,9 +233,18 @@ function Start-AetherGame {
         $env:LARP_PRELOAD_THREADS = [string]$Config.preload_threads
     }
 
-    # Diagnostico & Watchdog
-    $env:LARP_D3D12_DRED = if ($Config.d3d12_dred) { "1" } else { "0" }
-    $env:LARP_STACKS_AT_KILL = if ($Config.stacks_at_kill) { "1" } else { "0" }
+    # Otimizacoes nativas do motor VODKA (DXCache Trimmer, Audio Async, RT Fast Trace)
+    $env:LARP_DRIVER_CACHE_TRIM = if ($Config.driver_cache_trim) { "1" } else { "0" }
+    $env:LARP_AUDIO_ASYNC = if ($Config.audio_async) { "1" } else { "0" }
+    $env:LARP_RT_FAST_TRACE = if ($Config.rt_fast_trace) { "1" } else { "0" }
+
+    # Diagnostico & Watchdog (no VODKA, LARP_D3D12_DRED usa .is_some(), entao so definimos se ativo!)
+    if ($Config.d3d12_dred) {
+        $env:LARP_D3D12_DRED = "1"
+    }
+    if ($Config.stacks_at_kill) {
+        $env:LARP_STACKS_AT_KILL = "1"
+    }
     if (-not $Config.title_watchdog) {
         $env:LARP_TITLE_WATCHDOG = "0"
     }
@@ -176,22 +252,23 @@ function Start-AetherGame {
     $env:LARP_DS_TRIGGERS = "1"
     $env:LARP_PROMPTS = "auto"
     $env:LARP_TRAINER = "1"
-
-    if ($PreloadOnly) {
-        $env:LARP_PRELOAD = "1"
-    }
+    $env:LARP_MNK = "1"
 
     $titleExe = Join-Path $Hw.GameDir "game_scarlett_master.exe"
-    $argsList = @("run", "`"$titleExe`"", "--execute", "--console", [string]$Config.console)
-    if ([int]$Config.stream_budget_mb -gt 0) {
-        $argsList += @("--stream-budget", [string]$Config.stream_budget_mb)
-    }
-    if ([int]$Config.card_budget_mb -gt 0) {
-        $argsList += @("--card-budget", [string]$Config.card_budget_mb)
-    }
-    $argsList += "--"
-    if ($Config.skip_intro) {
-        $argsList += "-skipToIIS"
+    if ($PreloadOnly) {
+        $argsList = @("prepare-shaders", "`"$($Hw.GameDir)`"", "--pipelines")
+    } else {
+        $argsList = @("run", "`"$titleExe`"", "--execute", "--console", [string]$Config.console)
+        if ([int]$Config.stream_budget_mb -gt 0) {
+            $argsList += @("--stream-budget", [string]$Config.stream_budget_mb)
+        }
+        if ([int]$Config.card_budget_mb -gt 0) {
+            $argsList += @("--card-budget", [string]$Config.card_budget_mb)
+        }
+        $argsList += "--"
+        if ($Config.skip_intro) {
+            $argsList += "-skipToIIS"
+        }
     }
 
     $logPath = Join-Path $logsDir "play.log"

@@ -1,14 +1,23 @@
-# Dados locais, caches e logs de execucao
+# Dados locais, caches, backups e logs de execucao
+backups/
 runtime/cache/
 runtime/data/
 runtime/logs/
 runtime/game-dir.txt
+runtime/controls.ini
+runtime/bin/bindings.ini
 active_config.json
 *.log
 *.err
 *.tmp
+*.bak
+runtime/bin/shader-replace.bak/
 
-# SDKs proprietarios baixados localmente via setup-sdks.ps1
-runtime/bin/dlss/*.dll
-runtime/bin/fsr/*.dll
-runtime/bin/D3D12/*.dll
+# SDKs e runtimes baixados localmente via setup-sdks.ps1 / get-runtimes.ps1
+runtime/bin/dlss/
+runtime/bin/fsr/
+runtime/bin/D3D12/
+runtime/bin/streamline/
+runtime/bin/mfg/
+runtime/bin/SDL3.dll
+runtime/bin/sdl3-license.txt

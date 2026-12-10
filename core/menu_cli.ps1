@@ -94,6 +94,9 @@ function Menu-Video {
         Write-Host "  9. Gamma (15=Padrao)     : $($script:Config.gamma)"
         Write-Host "  S. Qualidade Sombras Sol : $($script:Config.directional_shadow_quality)"
         Write-Host "  I. Iluminacao Global (GI): $($script:Config.global_illumination_quality)"
+        Write-Host "  H. HDR10 Nativo          : $($script:Config.hdr) (Max Nits: $($script:Config.hdr_max_nits))"
+        Write-Host "  T. Anti-Tearing (NoTear) : $($script:Config.no_tearing)"
+        Write-Host "  U. HUD Ultrawide/Escala  : $($script:Config.hud_placement) / $($script:Config.hud_scale)"
         Write-Host "  0. Voltar"
         $c = Read-Host "`nEscolha"
         switch ($c.ToUpperInvariant()) {
@@ -108,6 +111,13 @@ function Menu-Video {
             "9" { $script:Config.gamma = Read-ChoiceFromList "Gamma (menor=mais contraste)" @("default", "12", "14", "15", "17", "19") $script:Config.gamma; Save-Active }
             "S" { $script:Config.directional_shadow_quality = Read-ChoiceFromList "Sombras do Sol" @("default", "low", "medium", "high", "ultra") $script:Config.directional_shadow_quality; Save-Active }
             "I" { $script:Config.global_illumination_quality = Read-ChoiceFromList "Iluminacao Global" @("default", "low", "medium", "high", "ultra") $script:Config.global_illumination_quality; Save-Active }
+            "H" { $script:Config.hdr = Toggle-Bool $script:Config.hdr; Save-Active }
+            "T" { $script:Config.no_tearing = Toggle-Bool $script:Config.no_tearing; Save-Active }
+            "U" {
+                $script:Config.hud_placement = Read-ChoiceFromList "Posicao do Radar (Ultrawide)" @("centered", "screen edges") $script:Config.hud_placement
+                $script:Config.hud_scale = Read-ChoiceFromList "Escala do Radar" @("50%", "75%", "100%", "125%", "150%") $script:Config.hud_scale
+                Save-Active
+            }
             "0" { return }
         }
     }
@@ -122,6 +132,9 @@ function Menu-Memory {
         Write-Host "  3. Detalhe de Texturas   : $($script:Config.texture_detail)"
         Write-Host "  4. Cache de Mips (MB)    : $($script:Config.kept_mips_mb) (Evita pop-in ao girar camera)"
         Write-Host "  5. Piso RAM Livre (MB)   : $($script:Config.host_ram_floor_mb) (Protecao contra OOM em 16 GB)"
+        Write-Host "  6. DirectStorage Staging : $($script:Config.dstorage_staging_mb) MB (64-128 MB acelera NVMe)"
+        Write-Host "  7. Memory Orphans        : $($script:Config.memory_orphans) (Libera buffers orfaos do host)"
+        Write-Host "  8. Residency Priority    : $($script:Config.residency_priority) (Protege alvos de VRAM)"
         Write-Host "  0. Voltar"
         $c = Read-Host "`nEscolha"
         switch ($c) {
@@ -130,6 +143,9 @@ function Menu-Memory {
             "3" { $script:Config.texture_detail = Read-ChoiceFromList "Detalhe de Texturas" @("full", "1 level down", "2 levels down") $script:Config.texture_detail; Save-Active }
             "4" { $script:Config.kept_mips_mb = Read-IntInRange "Cache de Mips (MB)" 0 1024 ([int]$script:Config.kept_mips_mb); Save-Active }
             "5" { $script:Config.host_ram_floor_mb = Read-IntInRange "Piso RAM Fisica Livre (MB)" 256 4096 ([int]$script:Config.host_ram_floor_mb); Save-Active }
+            "6" { $script:Config.dstorage_staging_mb = Read-ChoiceFromList "DirectStorage Staging (MB)" @("auto", "32", "64", "128", "256") ([string]$script:Config.dstorage_staging_mb); Save-Active }
+            "7" { $script:Config.memory_orphans = Toggle-Bool $script:Config.memory_orphans; Save-Active }
+            "8" { $script:Config.residency_priority = Toggle-Bool $script:Config.residency_priority; Save-Active }
             "0" { return }
         }
     }
@@ -149,6 +165,10 @@ function Menu-Performance {
         Write-Host "  8. Descriptor Stripes    : $($script:Config.descriptor_stripes) (1=1024 locks, reduz contencao)"
         Write-Host "  9. NVAPI CVV (ReBAR)     : $($script:Config.nvapi_cvv)"
         Write-Host "  H. FG HUDLess (Sem UI)   : $($script:Config.fg_hudless) (desligue se houver artefatos pretos)"
+        Write-Host "  B. FG Backend (DLSS-G)   : $($script:Config.fg_backend) (ngx ou streamline)"
+        Write-Host "  M. MFG Unlocker (RTX 40+): $($script:Config.mfg_unlocker)"
+        Write-Host "  W. Wait Spin (us)        : $($script:Config.wait_spin_us) (0-200 us, reduz latencia de espera)"
+        Write-Host "  R. Shadow Replace (NV)   : $($script:Config.nvidia_shadow_replace) (auto, o3, od, 0)"
         Write-Host "  0. Voltar"
         $c = Read-Host "`nEscolha"
         switch ($c.ToUpperInvariant()) {
@@ -162,6 +182,10 @@ function Menu-Performance {
             "8" { $script:Config.descriptor_stripes = [int](Read-ChoiceFromList "Descriptor Stripes" @("0", "1", "2") ([string]$script:Config.descriptor_stripes)); Save-Active }
             "9" { $script:Config.nvapi_cvv = Read-ChoiceFromList "NVAPI CVV (ReBAR)" @("default", "off", "on") $script:Config.nvapi_cvv; Save-Active }
             "H" { $script:Config.fg_hudless = Toggle-Bool $script:Config.fg_hudless; Save-Active }
+            "B" { $script:Config.fg_backend = Read-ChoiceFromList "FG Backend" @("ngx", "streamline") $script:Config.fg_backend; Save-Active }
+            "M" { $script:Config.mfg_unlocker = Toggle-Bool $script:Config.mfg_unlocker; Save-Active }
+            "W" { $script:Config.wait_spin_us = Read-IntInRange "Wait Spin (us)" 0 200 ([int]$script:Config.wait_spin_us); Save-Active }
+            "R" { $script:Config.nvidia_shadow_replace = Read-ChoiceFromList "NVIDIA Shadow Replace" @("auto", "o3", "od", "0") $script:Config.nvidia_shadow_replace; Save-Active }
             "0" { return }
         }
     }
@@ -176,6 +200,8 @@ function Menu-Camera {
         Write-Host "  3. Sensibilidade Mira ADS: $($script:Config.ads_sensitivity)"
         Write-Host "  4. Auto-Centralizar Carro: $($script:Config.vehicle_auto_center)"
         Write-Host "  5. Iniciar em 1a Pessoa  : $($script:Config.first_person) (F7 alterna no jogo)"
+        Write-Host "  6. DualSense Haptics USB : $($script:Config.ds_haptics)"
+        Write-Host "  7. DualSense Touchpad    : $($script:Config.ds_touchpad)"
         Write-Host "  0. Voltar"
         $c = Read-Host "`nEscolha"
         switch ($c) {
@@ -184,6 +210,8 @@ function Menu-Camera {
             "3" { $script:Config.ads_sensitivity = Read-ChoiceFromList "Sensibilidade Mira (ADS)" @("0.6", "0.8", "1.0", "1.2", "1.5") $script:Config.ads_sensitivity; Save-Active }
             "4" { $script:Config.vehicle_auto_center = Read-ChoiceFromList "Auto-Centralizar Camera no Carro" @("auto", "off", "on") $script:Config.vehicle_auto_center; Save-Active }
             "5" { $script:Config.first_person = Toggle-Bool $script:Config.first_person; Save-Active }
+            "6" { $script:Config.ds_haptics = Toggle-Bool $script:Config.ds_haptics; Save-Active }
+            "7" { $script:Config.ds_touchpad = Read-ChoiceFromList "DualSense Touchpad" @("auto", "map", "split", "off") $script:Config.ds_touchpad; Save-Active }
             "0" { return }
         }
     }
@@ -203,6 +231,9 @@ function Menu-Stability {
         Write-Host "  8. Modo Borderless                : $($script:Config.borderless)"
         Write-Host "  9. Pular Intro (-skipToIIS)       : $($script:Config.skip_intro)"
         Write-Host "  B. Pular Videos Bink (TV verde!)  : $($script:Config.skip_bink) (0=recomendado)"
+        Write-Host "  K. Keep World Load (Anti-Stutter) : $($script:Config.keep_world_load)"
+        Write-Host "  M. Warm Manifest (Boot Rapido)    : $($script:Config.warm_manifest)"
+        Write-Host "  D. DSP Reverb CPU                 : $($script:Config.dsp_reverb) (off reduz stutter de som)"
         Write-Host "  0. Voltar"
         $c = Read-Host "`nEscolha"
         switch ($c.ToUpperInvariant()) {
@@ -216,6 +247,9 @@ function Menu-Stability {
             "8" { $script:Config.borderless = Toggle-Bool $script:Config.borderless; Save-Active }
             "9" { $script:Config.skip_intro = Toggle-Bool $script:Config.skip_intro; Save-Active }
             "B" { $script:Config.skip_bink = Read-ChoiceFromList "Skip Bink (0 mantem TV funcionando)" @("0", "1", "all") $script:Config.skip_bink; Save-Active }
+            "K" { $script:Config.keep_world_load = Toggle-Bool $script:Config.keep_world_load; Save-Active }
+            "M" { $script:Config.warm_manifest = Toggle-Bool $script:Config.warm_manifest; Save-Active }
+            "D" { $script:Config.dsp_reverb = Toggle-Bool $script:Config.dsp_reverb; Save-Active }
             "0" { return }
         }
     }
