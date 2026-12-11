@@ -36,7 +36,7 @@ function Set-AetherConfigDefaults {
         vsync                       = $false
         hide_pipeline_banner        = $false
         weather_fix                 = $false
-        async_compute               = $true
+        async_compute               = $false
         game_language               = "pt-BR"
         hud_placement               = "centered"
         hud_scale                   = "100%"
@@ -136,11 +136,9 @@ function Sync-AetherSettingsIni {
         $upscalerModeIni = "balanced"
     }
 
-    $langIni = if ($Config.game_language) { [string]$Config.game_language } else { "pt-BR" }
     $lines = @(
         "; Gerado automaticamente pelo AetherFork Unified (config_manager.ps1)",
         "[picture]",
-        "language = $langIni",
         "resolution = $($Config.resolution)",
         "display_mode = $(if ($Config.borderless) { 'borderless' } else { 'windowed' })",
         "hdr = $(if ($Config.hdr) { 'on' } else { 'off' })",
@@ -150,7 +148,6 @@ function Sync-AetherSettingsIni {
         "upscaler_sharpening = $($Config.sharpening)",
         "upscaler_sharpener = $($Config.upscaler_sharpener)",
         "ray_reconstruction = $($Config.ray_reconstruction)",
-        "exposure = $($Config.exposure)",
         "frame_generation = $($Config.frame_generation)",
         "frame_generator = $($Config.frame_generator)",
         "reflex = $($Config.reflex)",
@@ -166,10 +163,7 @@ function Sync-AetherSettingsIni {
         "",
         "[untested]",
         "directional_shadow_quality = $($Config.directional_shadow_quality)",
-        "global_illumination_quality = $($Config.global_illumination_quality)",
-        "",
-        "[layer]",
-        "keep_graphics_pipelines = off"
+        "global_illumination_quality = $($Config.global_illumination_quality)"
     )
     Set-Content -LiteralPath $iniPath -Value ($lines -join "`r`n") -Encoding UTF8
     return $iniPath
