@@ -96,13 +96,15 @@ function Menu-Video {
         Write-Host "  I. Iluminacao Global (GI): $($script:Config.global_illumination_quality)"
         Write-Host "  H. HDR10 Nativo          : $($script:Config.hdr) (Max Nits: $($script:Config.hdr_max_nits))"
         Write-Host "  T. Anti-Tearing (NoTear) : $($script:Config.no_tearing)"
+        Write-Host "  V. VSync Explicito       : $($script:Config.vsync)"
+        Write-Host "  B. Ocultar Banner Shader : $($script:Config.hide_pipeline_banner)"
         Write-Host "  U. HUD Ultrawide/Escala  : $($script:Config.hud_placement) / $($script:Config.hud_scale)"
         Write-Host "  0. Voltar"
         $c = Read-Host "`nEscolha"
         switch ($c.ToUpperInvariant()) {
             "1" { $script:Config.console = Read-ChoiceFromList "Console Base" @("series-s", "series-x") $script:Config.console; Save-Active }
-            "2" { $script:Config.resolution = Read-ChoiceFromList "Resolucao" @("1280x720", "1664x936", "1920x1080", "2560x1440", "3440x1440", "3840x2160") $script:Config.resolution; Save-Active }
-            "3" { $script:Config.upscaler = Read-ChoiceFromList "Upscaler" @("dlss", "fsr", "dittosr", "off") $script:Config.upscaler; Save-Active }
+            "2" { $script:Config.resolution = Read-ChoiceFromList "Resolucao" @("1280x720", "1664x936", "1920x1080", "1920x1200", "2560x1440", "2560x1600", "3440x1440", "3840x2160", "3840x2400") $script:Config.resolution; Save-Active }
+            "3" { $script:Config.upscaler = Read-ChoiceFromList "Upscaler" @("dlss", "fsr", "xess", "dittosr", "off") $script:Config.upscaler; Save-Active }
             "4" { $script:Config.upscaler_mode = Read-ChoiceFromList "Modo / Escala (0.54=FPS Boost, 0.62=Sweet Spot)" @("ultra performance", "performance", "0.54", "balanced", "0.62", "quality", "ultra quality", "native") $script:Config.upscaler_mode; Save-Active }
             "5" { $script:Config.dlss_preset = Read-ChoiceFromList "DLSS Preset (m=menos halo/fios, k=mais nitido)" @("m", "k", "j", "f", "e") $script:Config.dlss_preset; Save-Active }
             "6" { $script:Config.sharpening = Read-ChoiceFromList "Sharpening (0.1-0.2 evita halo no ceu)" @("off", "0.1", "0.2", "0.3", "0.4", "0.5", "0.7") $script:Config.sharpening; Save-Active }
@@ -112,7 +114,9 @@ function Menu-Video {
             "S" { $script:Config.directional_shadow_quality = Read-ChoiceFromList "Sombras do Sol" @("default", "low", "medium", "high", "ultra") $script:Config.directional_shadow_quality; Save-Active }
             "I" { $script:Config.global_illumination_quality = Read-ChoiceFromList "Iluminacao Global" @("default", "low", "medium", "high", "ultra") $script:Config.global_illumination_quality; Save-Active }
             "H" { $script:Config.hdr = Toggle-Bool $script:Config.hdr; Save-Active }
-            "T" { $script:Config.no_tearing = Toggle-Bool $script:Config.no_tearing; Save-Active }
+            "T" { $script:Config.no_tearing = Toggle-Bool $script:Config.no_tearing; $script:Config.tearing = (-not $script:Config.no_tearing); Save-Active }
+            "V" { $script:Config.vsync = Toggle-Bool $script:Config.vsync; Save-Active }
+            "B" { $script:Config.hide_pipeline_banner = Toggle-Bool $script:Config.hide_pipeline_banner; Save-Active }
             "U" {
                 $script:Config.hud_placement = Read-ChoiceFromList "Posicao do Radar (Ultrawide)" @("centered", "screen edges") $script:Config.hud_placement
                 $script:Config.hud_scale = Read-ChoiceFromList "Escala do Radar" @("50%", "75%", "100%", "125%", "150%") $script:Config.hud_scale
@@ -169,12 +173,13 @@ function Menu-Performance {
         Write-Host "  M. MFG Unlocker (RTX 40+): $($script:Config.mfg_unlocker)"
         Write-Host "  W. Wait Spin (us)        : $($script:Config.wait_spin_us) (0-200 us, reduz latencia de espera)"
         Write-Host "  R. Shadow Replace (NV)   : $($script:Config.nvidia_shadow_replace) (auto, o3, od, 0)"
+        Write-Host "  A. Async Compute Queue   : $($script:Config.async_compute) (Melhora FPS na cidade)"
         Write-Host "  0. Voltar"
         $c = Read-Host "`nEscolha"
         switch ($c.ToUpperInvariant()) {
             "1" { $script:Config.frame_rate = [int](Read-ChoiceFromList "Limite de FPS" @("30", "40", "60") ([string]$script:Config.frame_rate)); Save-Active }
             "2" { $script:Config.frame_generation = Read-ChoiceFromList "Frame Generation" @("off", "2x", "3x", "4x") $script:Config.frame_generation; Save-Active }
-            "3" { $script:Config.frame_generator = Read-ChoiceFromList "Gerador de Frames" @("fsr", "dlss", "mvfg", "ditto") $script:Config.frame_generator; Save-Active }
+            "3" { $script:Config.frame_generator = Read-ChoiceFromList "Gerador de Frames" @("fsr", "dlss", "xess", "mvfg", "ditto") $script:Config.frame_generator; Save-Active }
             "4" { $script:Config.reflex = Read-ChoiceFromList "NVIDIA Reflex" @("off", "on", "boost") $script:Config.reflex; Save-Active }
             "5" { $script:Config.pipeline_wait_ms = Read-IntInRange "Pipeline Wait por Frame (ms)" 0 16 ([int]$script:Config.pipeline_wait_ms); Save-Active }
             "6" { $script:Config.dstorage_workers = Read-ChoiceFromList "DirectStorage Workers" @("auto", "2", "4", "6", "8", "12") ([string]$script:Config.dstorage_workers); Save-Active }
@@ -186,6 +191,7 @@ function Menu-Performance {
             "M" { $script:Config.mfg_unlocker = Toggle-Bool $script:Config.mfg_unlocker; Save-Active }
             "W" { $script:Config.wait_spin_us = Read-IntInRange "Wait Spin (us)" 0 200 ([int]$script:Config.wait_spin_us); Save-Active }
             "R" { $script:Config.nvidia_shadow_replace = Read-ChoiceFromList "NVIDIA Shadow Replace" @("auto", "o3", "od", "0") $script:Config.nvidia_shadow_replace; Save-Active }
+            "A" { $script:Config.async_compute = Toggle-Bool $script:Config.async_compute; Save-Active }
             "0" { return }
         }
     }
@@ -202,6 +208,8 @@ function Menu-Camera {
         Write-Host "  5. Iniciar em 1a Pessoa  : $($script:Config.first_person) (F7 alterna no jogo)"
         Write-Host "  6. DualSense Haptics USB : $($script:Config.ds_haptics)"
         Write-Host "  7. DualSense Touchpad    : $($script:Config.ds_touchpad)"
+        Write-Host "  8. Mouse Raw Thread      : $($script:Config.mouse_raw_thread) (Camera mais lisa)"
+        Write-Host "  9. Limite Giro 330deg/s  : $($script:Config.turn_limit) (false = giro rapido sem blur)"
         Write-Host "  0. Voltar"
         $c = Read-Host "`nEscolha"
         switch ($c) {
@@ -212,6 +220,8 @@ function Menu-Camera {
             "5" { $script:Config.first_person = Toggle-Bool $script:Config.first_person; Save-Active }
             "6" { $script:Config.ds_haptics = Toggle-Bool $script:Config.ds_haptics; Save-Active }
             "7" { $script:Config.ds_touchpad = Read-ChoiceFromList "DualSense Touchpad" @("auto", "map", "split", "off") $script:Config.ds_touchpad; Save-Active }
+            "8" { $script:Config.mouse_raw_thread = Toggle-Bool $script:Config.mouse_raw_thread; Save-Active }
+            "9" { $script:Config.turn_limit = Toggle-Bool $script:Config.turn_limit; Save-Active }
             "0" { return }
         }
     }
@@ -234,6 +244,7 @@ function Menu-Stability {
         Write-Host "  K. Keep World Load (Anti-Stutter) : $($script:Config.keep_world_load)"
         Write-Host "  M. Warm Manifest (Boot Rapido)    : $($script:Config.warm_manifest)"
         Write-Host "  D. DSP Reverb CPU                 : $($script:Config.dsp_reverb) (off reduz stutter de som)"
+        Write-Host "  W. Dynamic Weather Fix (Exp.)     : $($script:Config.weather_fix)"
         Write-Host "  0. Voltar"
         $c = Read-Host "`nEscolha"
         switch ($c.ToUpperInvariant()) {
@@ -250,6 +261,7 @@ function Menu-Stability {
             "K" { $script:Config.keep_world_load = Toggle-Bool $script:Config.keep_world_load; Save-Active }
             "M" { $script:Config.warm_manifest = Toggle-Bool $script:Config.warm_manifest; Save-Active }
             "D" { $script:Config.dsp_reverb = Toggle-Bool $script:Config.dsp_reverb; Save-Active }
+            "W" { $script:Config.weather_fix = Toggle-Bool $script:Config.weather_fix; Save-Active }
             "0" { return }
         }
     }

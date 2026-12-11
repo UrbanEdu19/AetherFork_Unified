@@ -138,6 +138,9 @@ function Start-AetherGame {
     }
     $env:LARP_SHADER_REPLACE = Join-Path $binDir "shader-replace"
     $env:LARP_LANGUAGE = "pt-BR"
+    if ($Config.game_language) {
+        $env:LARP_GAME_LANGUAGE = [string]$Config.game_language
+    }
 
     # Video & Upscaling:
     # No VODKA, a resolucao precisa ser passada via LARP_RESOLUTION (a linha resolution do settings.ini e ignorada).
@@ -161,7 +164,12 @@ function Start-AetherGame {
     $env:LARP_FG_HUDLESS = if ($Config.fg_hudless) { "1" } else { "0" }
     $env:LARP_FG_PACE_MADE = if ($Config.fg_pace_made) { "1" } else { "0" }
     $env:LARP_DISPLAY_MODE = if ($Config.borderless) { "borderless" } else { "windowed" }
-    $env:LARP_NO_TEARING = if ($Config.no_tearing) { "1" } else { "0" }
+    $allowTearing = if ($Config.no_tearing) { $false } else { [bool]$Config.tearing }
+    $env:LARP_TEARING = if ($allowTearing) { "1" } else { "0" }
+    $env:LARP_VSYNC = if ($Config.vsync) { "1" } else { "0" }
+    $env:LARP_HIDE_PIPELINE_BANNER = if ($Config.hide_pipeline_banner) { "1" } else { "0" }
+    $env:LARP_WEATHER_FIX = if ($Config.weather_fix) { "1" } else { "0" }
+    $env:LARP_ASYNC_COMPUTE = if ($Config.async_compute) { "1" } else { "0" }
     $env:LARP_HDR = if ($Config.hdr) { "1" } else { "0" }
     if ($Config.hdr -and $Config.hdr_max_nits -and $Config.hdr_max_nits -ne "auto") {
         $env:LARP_HDR_MAX_NITS = [string]$Config.hdr_max_nits
@@ -211,6 +219,8 @@ function Start-AetherGame {
     # Camera / Controles / DualSense
     $env:LARP_MOUSE_CAMERA = [string]$Config.mouse_camera
     $env:LARP_MOUSE_CAMERA_SENS = [string]$Config.mouse_camera_sens
+    $env:LARP_MOUSE_RAW_THREAD = if ($Config.mouse_raw_thread) { "1" } else { "0" }
+    $env:LARP_TURN_LIMIT = if ($Config.turn_limit) { "1" } else { "0" }
     $env:LARP_ADS_SENS = [string]$Config.ads_sensitivity
     $env:LARP_VEHICLE_AUTO_CENTER = [string]$Config.vehicle_auto_center
     $env:LARP_DS_HAPTICS = if ($Config.ds_haptics) { "1" } else { "0" }

@@ -19,5 +19,6 @@ runtime/bin/fsr/
 runtime/bin/D3D12/
 runtime/bin/streamline/
 runtime/bin/mfg/
+runtime/bin/xess/
 runtime/bin/SDL3.dll
 runtime/bin/sdl3-license.txt

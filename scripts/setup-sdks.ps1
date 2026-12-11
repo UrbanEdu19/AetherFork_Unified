@@ -16,7 +16,7 @@ if (-not (Test-Path -LiteralPath $getRuntimes)) {
     throw "Script get-runtimes.ps1 nao encontrado em $PSScriptRoot"
 }
 
-& $getRuntimes -Destination $bin -Components D3D12,DLSS,DLSSRR,Streamline,MFG,FSR,SDL3
+& $getRuntimes -Destination $bin -Components D3D12,DLSS,DLSSRR,Streamline,MFG,FSR,XeSS,SDL3
 if ($LASTEXITCODE -ne 0) {
     throw "Falha ao baixar/verificar runtimes (ExitCode: $LASTEXITCODE)."
 }

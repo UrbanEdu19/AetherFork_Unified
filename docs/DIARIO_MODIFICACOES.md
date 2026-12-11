@@ -72,3 +72,45 @@ Este diário registra todas as melhorias aplicadas ao projeto `GTA6_AetherFork_U
 
 #### `scripts\setup-sdks.ps1`
 - Atualizado o filtro de cópia do Streamline SDK para incluir também `sl.interposer.dll`, `sl.dlss_g.dll`, `sl.reflex.dll`, `sl.pcl.dll` e `sl.common.dll` em `runtime\bin\dlss\`, viabilizando o modo `fg_backend = "streamline"` e `mfg_unlocker`.
+
+---
+
+## 📦 O que já existe no projeto (`GTA6_AetherFork_Unified`)
+
+- **Motor base & Runtimes (`runtime\bin\`):**
+  - `larp.exe` baseado no motor **VODKA** (com alocador `mimalloc`), D3D12 Agility SDK `1.620.2`, NVIDIA DLSS / DLSS-RR / Streamline, Universal MFG-Unlocker `1.7.3`, AMD FidelityFX `2.4.0` (FSR 3.1), **Intel XeSS `3.0.2`** e `SDL3 3.4.20`.
+- **Arquitetura Modular PowerShell (`core\`):**
+  - `hardware_probe.ps1`: detecção automática de GPU NVIDIA/AMD, VRAM, CPU, RAM, Commit Limit, `NvShaderHeapMb`, HAGS e conflitos de overlay.
+  - `config_manager.ps1`: gerenciamento de perfis JSON + geração automática de `runtime\data\7952987A\settings.ini` preservando ajustes ao vivo do menu `F10`.
+  - `stability_guard.ps1`: validação pré-voo (`Test-AetherPreFlight`), correção de NVIDIA Shader Heap (`2048 MiB`), isolamento de variáveis `LARP_*`, registro de `system.log` e captura de `play.log`.
+  - `crash_analyzer.ps1`: diagnóstico automático pós-execução em PT-BR para `0x887A0005`, `0xC0000005`, `0x80000003`, `0xE06D7363`, `0xC0000409` e erros de Streamline/ptxas.
+  - `menu_cli.ps1`: menu interativo completo (`AetherFork.cmd`) para Vídeo, Memória/VRAM, Performance/FG, Estabilidade, Câmera/Controles, Perfis e Preload.
+- **Perfis Prontos (`profiles\`):**
+  - `series_s_balanced_fg.json`, `series_s_fps_boost.json`, `series_s_quality_native.json`, `series_x_safe_10gb.json`, `hybrid_aether.json`, `Urban_1.json` e `rtx3080_10gb_cidade_fluida.json`.
+
+---
+
+## 📅 2026-12-11 — Atualização para VODKA v0.5.5, Fluidez na Cidade, Raw Mouse & XeSS 3.0.2
+
+### 1. Backup de Segurança
+- Criado backup completo do estado anterior em `backups\2026-12-11_pre_v055\` (incluindo `core\`, `scripts\`, `profiles\`, `docs\`, `active_config.json`, `larp.exe`, `shader-replace\` e cópia integral de `runtime\data\7952987A\saves` e `storage`).
+
+### 2. Compilação e Atualização do Motor (`vodka-main` v0.5.5 -> `runtime\bin\`)
+- **Fonte compilada:** `C:\Users\Admin\Desktop\Launchers\vodka-main` (`cargo build --release --locked -p larp` com `dxc.exe` do Vulkan SDK `1.4.363.1`).
+- **Binário atualizado:** `runtime\bin\larp.exe` (`vodka 0.1.0`, `27.611.136` bytes).
+- **Shaders limpos:** `runtime\bin\shader-replace\` atualizado com os **163 arquivos ativos** da v0.5.5 (excluindo os 13 shaders aposentados listados em `RETIRED`).
+- **Principais ganhos trazidos do `vodka v0.5.5`:**
+  - **Mais FPS na cidade e menor latência de CPU:** Async Compute Queue ativo (`LARP_ASYNC_COMPUTE=1`), pipeline compilation throttling seguro (`wait_for_commit_headroom`), fix de queda de FPS em GPUs de 8–10 GB após 15–20 min e fix de `DLSS-G` em VRAM justa.
+  - **Qualidade de imagem:** correção do bug `narrow_guarded_selects` (fumaça/explosões vermelhas à noite e em interiores), correção de moiré em DLSS Ray Reconstruction, correção de maquiagem no espelho e halos na água.
+  - **Movimentação e câmera fluidas:** thread dedicada de Raw Input para mouse (`vodka-raw-mouse` via `LARP_MOUSE_RAW_THREAD=1`), remoção do limite de rotação (~330°/s via `LARP_TURN_LIMIT=0`) para movimentos rápidos com DLSS/FG, e Frame Pacing aprimorado no FG (`fg_pace_made` + `fg_hudless`).
+  - **Boot rápido:** suporte completo a `warm-manifest-v1.bin` (`LARP_WARM_MANIFEST=1`), pulando ~97% dos pipelines já compilados em ~70 ms após o primeiro cache.
+
+### 3. SDKs, Scripts e Perfil Otimizado (`scripts\`, `core\`, `profiles\`)
+- **`scripts\get-runtimes.ps1` e `scripts\setup-sdks.ps1`:** adicionado suporte e download verificado (SHA-256 + assinatura Intel) para **Intel XeSS SDK 3.0.2** (`libxess.dll`, `libxess_fg.dll`, `libxell.dll`) em `runtime\bin\xess\`, e adicionado `runtime/bin/xess/` ao `.gitignore`.
+- **`core\config_manager.ps1` e `core\stability_guard.ps1`:**
+  - Corrigida a variável de tearing para o padrão real do VODKA (`LARP_NO_TEARING` -> `LARP_TEARING`).
+  - Integradas as variáveis nativas da v0.5.5: `LARP_VSYNC`, `LARP_HIDE_PIPELINE_BANNER`, `LARP_WEATHER_FIX`, `LARP_ASYNC_COMPUTE`, `LARP_MOUSE_RAW_THREAD`, `LARP_TURN_LIMIT` e `LARP_GAME_LANGUAGE`.
+- **`core\menu_cli.ps1`:**
+  - Adicionados **XeSS** como opção de Upscaler e Frame Generator, resoluções **16:10** (`1920x1200`, `2560x1600`, `3840x2400`), **VSync Explícito (`V`)**, **Ocultar Banner de Shaders (`B`)**, **Async Compute (`A`)**, **Mouse Raw Thread (`8`)**, **Limite de Giro 330°/s (`9`)** e **Dynamic Weather Fix (`W`)**.
+- **`profiles\rtx3080_10gb_cidade_fluida.json`:**
+  - Novo perfil calibrado para **RTX 3080 10 GB + 16 threads + 32 GB RAM**: `series-x`, `2560x1440`, `dlss` (`balanced`, Preset `m`, sharpening `0.1`), `fsr` FG `2x` (`fg_hudless` + `fg_pace_made`), `stream_budget_mb = 3800`, `card_budget_mb = 8800`, `texture_detail = 1 level down`, `kept_mips_mb = 384`, `async_compute = true`, `mouse_raw_thread = true`, `turn_limit = false`.

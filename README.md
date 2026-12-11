@@ -32,7 +32,7 @@ Abra o PowerShell na pasta do projeto e execute:
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\setup-sdks.ps1
 ```
-*(Isso baixa automaticamente as DLLs oficiais do **D3D12 Agility SDK**, **AMD FSR 3.1** e **NVIDIA DLSS** para `runtime\bin\`.)*
+*(Isso baixa automaticamente as DLLs oficiais do **D3D12 Agility SDK**, **AMD FSR 3.1**, **Intel XeSS 3.0.2** e **NVIDIA DLSS** para `runtime\bin\`.)*
 
 ### 4. Abrir o Menu e Configurar
 1. Dê duplo clique em **`AetherFork.cmd`**.
@@ -48,6 +48,7 @@ No menu principal, pressione **`6`** para escolher um perfil pronto (ou ajuste t
 | `series_s_balanced_fg.json` | **Recomendado (Fluidez):** Series S + DLSS Balanced + FSR 3 FG 2x, sem artefatos de textura |
 | `series_s_fps_boost.json` | **Mais FPS Base + Nitidez:** Escala `0.54`, Sharpening `0.5`, sem Motion Blur, `Descriptor Stripes = 1` |
 | `series_s_quality_native.json` | **Máxima Nitidez:** Series S + DLSS Quality (sem Frame Generation) |
+| `rtx3080_10gb_cidade_fluida.json` | **RTX 3080 10 GB (Cidade Fluida v0.5.5):** Series X + 1440p + DLSS Balanced (Preset M) + FSR FG 2x + Async Compute + Raw Mouse |
 | `series_x_safe_10gb.json` | **Series X em 10 GB VRAM:** 1440p + DLSS Balanced + ajuste seguro de texturas para não travar |
 | `hybrid_aether.json` | **Híbrido:** Leveza do Series S com streaming máximo (`3600 MB`) + cache de MIPs (`512 MB`) |
 

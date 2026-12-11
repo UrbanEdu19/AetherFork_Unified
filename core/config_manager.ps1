@@ -32,6 +32,12 @@ function Set-AetherConfigDefaults {
         hdr_max_nits                = "auto"
         hdr_paper_white             = 150
         no_tearing                  = $false
+        tearing                     = $true
+        vsync                       = $false
+        hide_pipeline_banner        = $false
+        weather_fix                 = $false
+        async_compute               = $true
+        game_language               = "pt-BR"
         hud_placement               = "centered"
         hud_scale                   = "100%"
         upscaler_sharpener          = "rcas"
@@ -45,6 +51,8 @@ function Set-AetherConfigDefaults {
         # Camera / Controles / DualSense
         mouse_camera                = "direct"
         mouse_camera_sens           = "0.0015"
+        mouse_raw_thread            = $true
+        turn_limit                  = $false
         ads_sensitivity             = "1.0"
         vehicle_auto_center         = "auto"
         first_person                = $false
@@ -128,10 +136,11 @@ function Sync-AetherSettingsIni {
         $upscalerModeIni = "balanced"
     }
 
+    $langIni = if ($Config.game_language) { [string]$Config.game_language } else { "pt-BR" }
     $lines = @(
         "; Gerado automaticamente pelo AetherFork Unified (config_manager.ps1)",
         "[picture]",
-        "language = pt-BR",
+        "language = $langIni",
         "resolution = $($Config.resolution)",
         "display_mode = $(if ($Config.borderless) { 'borderless' } else { 'windowed' })",
         "hdr = $(if ($Config.hdr) { 'on' } else { 'off' })",
