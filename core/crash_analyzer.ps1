@@ -42,6 +42,14 @@ function Invoke-AetherLogDiagnosis {
                 Write-Host "   $($a.Line.Trim())"
             }
         }
+
+        if ($ExitCode -ne 0 -and -not (Test-Path -LiteralPath $crashLog)) {
+            $errTail = Get-Content -LiteralPath $playLog -Tail 12 -ErrorAction SilentlyContinue
+            if ($errTail) {
+                Write-Host "`n  [Ultimas linhas de play.log]" -ForegroundColor Red
+                $errTail | ForEach-Object { Write-Host "   $_" -ForegroundColor DarkRed }
+            }
+        }
     } else {
         Write-Host "  play.log ainda nao encontrado em $playLog" -ForegroundColor DarkGray
     }
