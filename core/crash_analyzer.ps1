@@ -106,7 +106,10 @@ function Invoke-AetherLogDiagnosis {
                 if ($joined -match "title said:\s*(.+)") {
                     Write-Host "   -> Mensagem do jogo: $($Matches[1].Trim())" -ForegroundColor Yellow
                 }
-                if ($joined -match "887a0005|887a0006|887a0007") {
+                if ($joined -match "D3D12SerializeVersionedRootSignature|D3D12 XDXR Error") {
+                    Write-Host "   -> CAUSA: Falha ao serializar Root Signature DXR (geralmente falta D3D12Core.dll da Agility SDK ou driver de GPU/Windows desatualizado)." -ForegroundColor Red
+                    Write-Host "   -> ACAO: 1) Rode 'scripts\setup-sdks.ps1' para instalar runtime\bin\D3D12\D3D12Core.dll; 2) Atualize o driver da GPU; 3) Mova a pasta para fora do OneDrive (ex: C:\Jogos\AetherFork_Unified)." -ForegroundColor Green
+                } elseif ($joined -match "887a0005|887a0006|887a0007") {
                     Write-Host "   -> CAUSA: Reset do driver da GPU. Rode 'Corrigir NVIDIA Shader Heap (2048 MiB)' e use Series S em GPUs de 8 GB." -ForegroundColor Red
                 } elseif ($joined -match "8007000e|bad_alloc|out of memory") {
                     Write-Host "   -> CAUSA: Falta de memoria/Pagefile no Windows. Configure o Pagefile como 'Gerenciado pelo sistema' e feche apps pesados." -ForegroundColor Red

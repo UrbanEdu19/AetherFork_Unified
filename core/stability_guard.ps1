@@ -32,6 +32,19 @@ function Test-AetherPreFlight {
     $warnings = @()
     $errors = @()
 
+    $binDir = Split-Path -Parent $Hw.LarpExePath
+    $d3d12Core = Join-Path $binDir "D3D12\D3D12Core.dll"
+    $sdl3Dll = Join-Path $binDir "SDL3.dll"
+    if (-not (Test-Path -LiteralPath $d3d12Core)) {
+        $errors += "Agility SDK (runtime\bin\D3D12\D3D12Core.dll) nao encontrado! Execute 'powershell -ExecutionPolicy Bypass -File .\scripts\setup-sdks.ps1' antes de jogar (causa erro D3D12SerializeVersionedRootSignature / XDXR)."
+    }
+    if (-not (Test-Path -LiteralPath $sdl3Dll)) {
+        $errors += "runtime\bin\SDL3.dll nao encontrada! Execute 'powershell -ExecutionPolicy Bypass -File .\scripts\setup-sdks.ps1'."
+    }
+    if ($Hw.LarpExePath -match "OneDrive") {
+        $warnings += "Projeto esta dentro da pasta OneDrive. Recomenda-se mover para C:\Jogos\AetherFork_Unified para evitar bloqueio de arquivos de cache/save e erros de caminho."
+    }
+
     if (-not $Hw.GameExeExists) {
         $errors += "Executavel do jogo (game_scarlett_master.exe) nao encontrado. Configure o caminho da pasta do jogo."
     } elseif (-not $Hw.TtdbGraphicsOk) {
