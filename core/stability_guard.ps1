@@ -272,6 +272,12 @@ function Start-AetherGame {
         $env:LARP_TITLE_WATCHDOG = "0"
     }
     $env:LARP_PERF_OVERLAY = [string]$Config.perf_overlay
+    if ($Config.panel_scale) {
+        $env:LARP_PANEL_SCALE = [string]$Config.panel_scale
+    }
+    if ($Config.parachute_guard) {
+        $env:LARP_PARACHUTE_GUARD = "1"
+    }
     $env:LARP_DS_TRIGGERS = "1"
     $env:LARP_PROMPTS = "auto"
     $env:LARP_TRAINER = "1"

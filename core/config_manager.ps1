@@ -56,6 +56,9 @@ function Set-AetherConfigDefaults {
         ads_sensitivity             = "1.0"
         vehicle_auto_center         = "auto"
         first_person                = $false
+        first_person_fov            = "default"
+        panel_scale                 = "100%"
+        parachute_guard             = $true
         ds_haptics                  = $true
         ds_touchpad                 = "auto"
         # Performance avançada / Memoria / Stream (incl. VODKA)
@@ -154,6 +157,8 @@ function Sync-AetherSettingsIni {
         "texture_detail = $($Config.texture_detail)",
         "depth_of_field = $(if ($Config.depth_of_field) { 'on' } else { 'off' })",
         "first_person = $(if ($Config.first_person) { 'on' } else { 'off' })",
+        "first_person_fov = $($Config.first_person_fov)",
+        "panel_scale = $($Config.panel_scale)",
         "vignette = $(if ($Config.vignette) { 'on' } else { 'off' })",
         "aim_vignette = $(if ($Config.aim_vignette) { 'on' } else { 'off' })",
         "dark_edges = $(if ($Config.dark_edges) { 'on' } else { 'off' })",

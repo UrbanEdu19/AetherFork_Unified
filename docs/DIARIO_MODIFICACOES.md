@@ -116,3 +116,24 @@ Este diário registra todas as melhorias aplicadas ao projeto `GTA6_AetherFork_U
   - Novo perfil calibrado para **RTX 3080 10 GB + 16 threads + 32 GB RAM**: `series-s` (evita o gargalo de ~9.000 draws/frame do `series-x` que derrubava para 15 FPS na cidade), `2560x1440`, `dlss` (`quality`, Preset `m`, sharpening `0.1`), `texture_detail = full`, `stream_budget_mb = 3800`, `card_budget_mb = 8800`, `kept_mips_mb = 384`, `frame_generation = off` (evita ghosting/sombra fantasma em volta do carro; opcional via menu/F10), `async_compute = false` (evita artefatos de sombra no carro), `mouse_raw_thread = true` e `turn_limit = false`.
 - **Correção pós-log (`play.log`):**
   - Removidas chaves desconhecidas de `settings.ini` (`language`, `exposure`, `keep_graphics_pipelines`) que geravam avisos no log, e definido `async_compute = $false` por padrão em `config_manager.ps1`.
+
+---
+
+## 📅 2026-12-12 — Atualização para VODKA v0.7.0, Correção de Sombras, Pré-voo Reforçado & Guia Completo
+
+### 1. Backup de Segurança
+- Criado backup completo em `backups\2026-12-12_pre_v070\` (incluindo `core\`, `scripts\`, `profiles\`, `docs\`, `active_config.json`, `larp.exe`, `shader-replace\` e cópia integral de `runtime\data\7952987A\saves` e `storage`).
+
+### 2. Compilação e Atualização do Motor (`vodka-main` v0.7.0 -> `runtime\bin\`)
+- **Fonte compilada:** `C:\Users\Admin\Desktop\Launchers\vodka-main` (`cargo build --release --locked -p larp` com `dxc.exe` do Vulkan SDK `1.4.363.1`).
+- **Binário e Shaders:** `runtime\bin\larp.exe` e `runtime\bin\shader-replace\` atualizados com os shaders ativos da `v0.7.0` (excluindo `RETIRED`).
+- **Principais ganhos trazidos do `vodka v0.6.0`–`v0.7.0`:**
+  - **Sombras e Reflexos:** correção de alocação de amostras de sombra ray-traced e máscaras em GPUs de 32 lanes (NVIDIA), shader de tiled shadow reescrito, alinhamento de 16 px no DLSS (v0.6.3) e correção de reflexos listrados em GI Ultra.
+  - **FPS, Stutter e VRAM na Cidade:** GPU texture detiling + sparse textures + compactação em blocos menores sob pressão de VRAM, reuso de texturas ao mirar/dar zoom (elimina engasgos de mira), saves em background thread e Series S DLAA experimental até 1440p.
+  - **Controles & UI:** menu inicial responsivo durante compilação de shaders, FOV em 1ª pessoa (`first_person_fov`), escala do overlay `F9` (`panel_scale` / `LARP_PANEL_SCALE`), `LARP_PARACHUTE_GUARD=1` e suporte experimental a AMD Radeon (`vodka-rdna v1.2.3`).
+
+### 3. Melhorias nos Scripts e Documentação (`core\`, `README.md`)
+- **`core\stability_guard.ps1`:** verificação obrigatória de `runtime\bin\D3D12\D3D12Core.dll` e `SDL3.dll` no pré-voo, aviso de uso dentro do OneDrive e exportação de `LARP_PANEL_SCALE` e `LARP_PARACHUTE_GUARD`.
+- **`core\crash_analyzer.ps1`:** diagnóstico para `D3D12SerializeVersionedRootSignature` / `D3D12 XDXR Error` e exibição automática das últimas linhas de `play.log` em falhas sem `crashes.log`.
+- **`core\config_manager.ps1` e `core\menu_cli.ps1`:** suporte a `first_person_fov` (menu Câmera `F`), `panel_scale` (menu Estabilidade `P`) e `parachute_guard` (menu Estabilidade `G`).
+- **`README.md`:** reescrito com guia passo a passo detalhado de instalação, execução e solução de problemas para novos usuários.

@@ -210,9 +210,10 @@ function Menu-Camera {
         Write-Host "  7. DualSense Touchpad    : $($script:Config.ds_touchpad)"
         Write-Host "  8. Mouse Raw Thread      : $($script:Config.mouse_raw_thread) (Camera mais lisa)"
         Write-Host "  9. Limite Giro 330deg/s  : $($script:Config.turn_limit) (false = giro rapido sem blur)"
+        Write-Host "  F. FOV 1a Pessoa (v0.7)  : $($script:Config.first_person_fov) (default ou 70..120)"
         Write-Host "  0. Voltar"
         $c = Read-Host "`nEscolha"
-        switch ($c) {
+        switch ($c.ToUpperInvariant()) {
             "1" { $script:Config.mouse_camera = Read-ChoiceFromList "Modo Camera Mouse" @("direct", "stick") $script:Config.mouse_camera; Save-Active }
             "2" { $script:Config.mouse_camera_sens = Read-ChoiceFromList "Sensibilidade Camera Mouse" @("0.0010", "0.0015", "0.0020", "0.0025", "0.0035") $script:Config.mouse_camera_sens; Save-Active }
             "3" { $script:Config.ads_sensitivity = Read-ChoiceFromList "Sensibilidade Mira (ADS)" @("0.6", "0.8", "1.0", "1.2", "1.5") $script:Config.ads_sensitivity; Save-Active }
@@ -222,6 +223,7 @@ function Menu-Camera {
             "7" { $script:Config.ds_touchpad = Read-ChoiceFromList "DualSense Touchpad" @("auto", "map", "split", "off") $script:Config.ds_touchpad; Save-Active }
             "8" { $script:Config.mouse_raw_thread = Toggle-Bool $script:Config.mouse_raw_thread; Save-Active }
             "9" { $script:Config.turn_limit = Toggle-Bool $script:Config.turn_limit; Save-Active }
+            "F" { $script:Config.first_person_fov = Read-ChoiceFromList "FOV 1a Pessoa (graus em 16:9)" @("default", "75", "85", "90", "95", "100", "110") ([string]$script:Config.first_person_fov); Save-Active }
             "0" { return }
         }
     }
@@ -237,7 +239,7 @@ function Menu-Stability {
         Write-Host "  4. Copy Memo (Menos Lookups)      : $($script:Config.copy_memo)"
         Write-Host "  5. Audio Lock (Anti-Stutter Som)  : $($script:Config.audio_lock)"
         Write-Host "  6. Watchdog 30s do Jogo           : $($script:Config.title_watchdog)"
-        Write-Host "  7. Overlay de Performance (F9)    : $($script:Config.perf_overlay)"
+        Write-Host "  7. Overlay de Performance (F9)    : $($script:Config.perf_overlay) (Escala: $($script:Config.panel_scale))"
         Write-Host "  8. Modo Borderless                : $($script:Config.borderless)"
         Write-Host "  9. Pular Intro (-skipToIIS)       : $($script:Config.skip_intro)"
         Write-Host "  B. Pular Videos Bink (TV verde!)  : $($script:Config.skip_bink) (0=recomendado)"
@@ -245,6 +247,8 @@ function Menu-Stability {
         Write-Host "  M. Warm Manifest (Boot Rapido)    : $($script:Config.warm_manifest)"
         Write-Host "  D. DSP Reverb CPU                 : $($script:Config.dsp_reverb) (off reduz stutter de som)"
         Write-Host "  W. Dynamic Weather Fix (Exp.)     : $($script:Config.weather_fix)"
+        Write-Host "  P. Escala Overlay F9 (v0.7.0)     : $($script:Config.panel_scale)"
+        Write-Host "  G. Parachute Guard (v0.7.0)       : $($script:Config.parachute_guard)"
         Write-Host "  0. Voltar"
         $c = Read-Host "`nEscolha"
         switch ($c.ToUpperInvariant()) {
@@ -262,6 +266,8 @@ function Menu-Stability {
             "M" { $script:Config.warm_manifest = Toggle-Bool $script:Config.warm_manifest; Save-Active }
             "D" { $script:Config.dsp_reverb = Toggle-Bool $script:Config.dsp_reverb; Save-Active }
             "W" { $script:Config.weather_fix = Toggle-Bool $script:Config.weather_fix; Save-Active }
+            "P" { $script:Config.panel_scale = Read-ChoiceFromList "Escala do Overlay F9" @("75%", "85%", "100%", "125%") ([string]$script:Config.panel_scale); Save-Active }
+            "G" { $script:Config.parachute_guard = Toggle-Bool $script:Config.parachute_guard; Save-Active }
             "0" { return }
         }
     }
