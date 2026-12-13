@@ -133,7 +133,7 @@ Este diário registra todas as melhorias aplicadas ao projeto `GTA6_AetherFork_U
   - **Controles & UI:** menu inicial responsivo durante compilação de shaders, FOV em 1ª pessoa (`first_person_fov`), escala do overlay `F9` (`panel_scale` / `LARP_PANEL_SCALE`), `LARP_PARACHUTE_GUARD=1` e suporte experimental a AMD Radeon (`vodka-rdna v1.2.3`).
 
 ### 3. Melhorias nos Scripts e Documentação (`core\`, `README.md`)
-- **`core\stability_guard.ps1`:** verificação obrigatória de `runtime\bin\D3D12\D3D12Core.dll` e `SDL3.dll` no pré-voo, aviso de uso dentro do OneDrive e exportação de `LARP_PANEL_SCALE` e `LARP_PARACHUTE_GUARD`.
+- **`core\stability_guard.ps1`:** verificação obrigatória de `runtime\bin\D3D12\D3D12Core.dll` e `SDL3.dll` no pré-voo, aviso de uso em pastas sincronizadas em nuvem e exportação de `LARP_PANEL_SCALE` e `LARP_PARACHUTE_GUARD`.
 - **`core\crash_analyzer.ps1`:** diagnóstico para `D3D12SerializeVersionedRootSignature` / `D3D12 XDXR Error` e exibição automática das últimas linhas de `play.log` em falhas sem `crashes.log`.
 - **`core\config_manager.ps1` e `core\menu_cli.ps1`:** suporte a `first_person_fov` (menu Câmera `F`), `panel_scale` (menu Estabilidade `P`) e `parachute_guard` (menu Estabilidade `G`).
 - **`README.md`:** reescrito com guia passo a passo detalhado de instalação, execução e solução de problemas para novos usuários.

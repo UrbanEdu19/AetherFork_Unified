@@ -13,7 +13,7 @@
   - Redução de engasgos ao mirar/dar zoom, saves em thread separada e `warm-manifest-v1.bin` para boot rápido (~10 s após o 1º cache).
   - Suporte a **DLSS**, **FSR 3.1**, **Intel XeSS 3.0.2**, resoluções **16:10 / Ultrawide**, **FOV em 1ª pessoa** e **Mouse Raw Thread** (`1:1` sem limite de giro).
 - **🛡️ Proteção Anti-Crash (`0x887A0005` / `XDXR`):**
-  - Verifica antes de abrir o jogo se a **Agility SDK (`D3D12Core.dll`)**, **`SDL3.dll`**, **Pagefile**, **NVIDIA Shader Heap (`2048 MiB`)** e caminho (fora do OneDrive) estão corretos.
+  - Verifica antes de abrir o jogo se a **Agility SDK (`D3D12Core.dll`)**, **`SDL3.dll`**, **Pagefile**, **NVIDIA Shader Heap (`2048 MiB`)** e caminho (fora de pastas em nuvem) estão corretos.
 - **🩺 Diagnóstico Automático:**
   - Se o jogo fechar com erro, o analisador lê `crashes.log` e `play.log` na hora e mostra a causa e como resolver em português.
 
@@ -31,12 +31,12 @@
 - **Memória Virtual (Pagefile):** Recomendado deixar em **"Gerenciado pelo sistema"** em um SSD com espaço livre (`Commit Limit >= 32 GB` para PCs com 16 GB de RAM).
 - **Arquivos do jogo:** Você já precisa ter no PC a pasta original do jogo (`game_scarlett_master.exe` + arquivos `.rpf` e pasta `data`).
 
-### Passo 2 — Baixar para uma pasta simples (FORA do OneDrive!)
-1. Baixe ou clone este repositório para um caminho curto, **sem acentos** e **fora do OneDrive** (ex.: `C:\Jogos\AetherFork_Unified`):
+### Passo 2 — Baixar para uma pasta local (FORA da nuvem!)
+1. Baixe ou clone este repositório para um caminho curto, **sem acentos** e **fora de pastas sincronizadas em nuvem** (ex.: `C:\Jogos\AetherFork_Unified`):
    ```powershell
    git clone https://github.com/UrbanEdu19/AetherFork_Unified.git C:\Jogos\AetherFork_Unified
    ```
-   *(Se baixar o `.zip` pelo GitHub, extraia em `C:\Jogos\AetherFork_Unified` — **nunca** dentro de `OneDrive\Área de Trabalho`.)*
+   *(Se baixar o `.zip` pelo GitHub, extraia em `C:\Jogos\AetherFork_Unified` — **não** coloque em pastas sincronizadas em nuvem.)*
 
 ### Passo 3 — Instalar os SDKs obrigatórios (1ª vez)
 O GitHub não armazena as DLLs de DirectX e upscaling. **Sem este passo, o jogo dá erro `D3D12 XDXR Error` / `D3D12Core.dll` ausente.**
@@ -82,7 +82,7 @@ Depois é só apertar **`1`** (**INICIAR JOGO**)!
 ---
 
 ## 🩺 Solução Rápida de Problemas Comuns
-- **`D3D12 XDXR Error: D3D12SerializeVersionedRootSignature`:** Você não rodou o `scripts\setup-sdks.ps1` (falta `runtime\bin\D3D12\D3D12Core.dll`), ou a GPU não suporta DXR 1.1, ou o projeto está no OneDrive.
+- **`D3D12 XDXR Error: D3D12SerializeVersionedRootSignature`:** Você não rodou o `scripts\setup-sdks.ps1` (falta `runtime\bin\D3D12\D3D12Core.dll`), ou a GPU não suporta DXR 1.1, ou o projeto está em pasta sincronizada em nuvem.
 - **`0x887A0005` / `DEVICE_REMOVED`:** Rode a opção **`7`** (NVIDIA Shader Heap 2048 MiB) como Administrador e use um perfil `Series S`.
 - **`0xE06D7363` / `out of memory` / `Codigo de Saida: 1`:** Verifique se o Pagefile do Windows está em **"Gerenciado pelo sistema"** no SSD (`>= 32 GB` Commit Limit) e confira as últimas linhas de `runtime\logs\play.log`.
 
