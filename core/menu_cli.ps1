@@ -74,8 +74,8 @@ function Show-Header {
         $script:Config.upscaler_mode, $script:Config.dlss_preset, $script:Config.frame_generation, $script:Config.frame_generator) -ForegroundColor Gray
     Write-Host ("  VRAM/Stream  : Stream={0} MB | Card={1} MB | TexDetail={2} | Mips={3} MB" -f `
         $script:Config.stream_budget_mb, $script:Config.card_budget_mb, $script:Config.texture_detail, $script:Config.kept_mips_mb) -ForegroundColor Gray
-    Write-Host ("  Pacing/Prote.: FPS={0} | Reflex={1} | PipeWait={2}ms | ModMenu(F6)={3} | Tema={4}" -f `
-        $script:Config.frame_rate, $script:Config.reflex, $script:Config.pipeline_wait_ms, $script:Config.mod_menu, $script:Config.overlay_theme) -ForegroundColor Gray
+    Write-Host ("  Pacing/Prote.: FPS={0} | Reflex={1} | PipeWait={2}ms | DRED={3} | Tema={4}" -f `
+        $script:Config.frame_rate, $script:Config.reflex, $script:Config.pipeline_wait_ms, $script:Config.d3d12_dred, $script:Config.overlay_theme) -ForegroundColor Gray
     Write-Host "============================================================================" -ForegroundColor Cyan
 }
 
@@ -326,7 +326,6 @@ while ($true) {
     Write-Host "  4. Configurar FPS, Frame Gen, Pacing & Threads"
     Write-Host "  5. Configurar Estabilidade, Protecoes & Logs"
     Write-Host "  C. Configurar Camera, Sensibilidade & 1a Pessoa"
-    Write-Host "  M. Mod Menu In-Game (F6 - Carros/Armas/Mods): $($script:Config.mod_menu)"
     Write-Host "  6. Carregar / Salvar Perfis (Series S, Series X Safe, Hibrido, Custom)"
     Write-Host "  7. Corrigir NVIDIA Shader Heap para 2048 MiB (Anti-0x887A0005)"
     Write-Host "  8. Pre-compilar Pipelines (LARP_PRELOAD=1)"
@@ -345,7 +344,6 @@ while ($true) {
         "4" { Menu-Performance }
         "5" { Menu-Stability }
         "C" { Menu-Camera }
-        "M" { $script:Config.mod_menu = Toggle-Bool $script:Config.mod_menu; Save-Active }
         "6" { Menu-Profiles }
         "7" {
             if ($script:Hw.IsNvidia) {
