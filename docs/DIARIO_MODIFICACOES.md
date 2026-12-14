@@ -153,6 +153,6 @@ Este diário registra todas as melhorias aplicadas ao projeto `GTA6_AetherFork_U
   - **Novas opções integradas nos menus (`core\config_manager.ps1`, `core\stability_guard.ps1`, `core\menu_cli.ps1`):** `record_priority` (`LARP_RECORD_PRIORITY`), `sun_tile_pack` (`LARP_SUN_TILE_PACK`) e **Tema Visual Aether** (`LARP_OVERLAY_THEME = "obsidian;accent=#00e5ff;bg=#090d16;ok=#38bdf8;warn=#facc15"`) para o overlay `F9` e menu `F10`.
 
 ### 3. AetherMenu In-Game (`F4`) & Melhorias de Pré-Voo
-- Compilado o plugin nativo **`runtime\bin\mods\AetherMenu.asi`** em C++ com identidade visual própria (**Aether Cyan** `#00E5FF`, wordmark `AETHERMENU` / `aetherfork`, idioma `pt-BR` padrão, dados em `runtime\bin\mods\AetherMenu\`, e atalho **`F4`** sem conflito com `F5`–`F10` do motor).
-- Adicionado controle **Liga/Desliga** no menu principal do `AetherFork.cmd` (tecla **`M`**), alternando o loader `xinput1_4.dll` + `AetherMenu.asi` sem abrir nenhuma janela externa.
+- Compilado o plugin nativo **`runtime\bin\mods\AetherMenu.asi`** (`v1.0.0-Aether`) e o addon **`runtime\bin\mods\AetherCaos.asi`** em C++ com identidade visual própria (**Aether Cyan** `#00E5FF` sem tema de Natal, wordmark `AETHERMENU` / `aetherfork`, idioma **Português Brasil `pt-BR`** forçado antes da construção dos menus, página **`Extras AetherFork`** com dinheiro rápido, combo sobrevivente e limpeza de área, **`Modo Caos Aether`** em PT-BR e atalho **`F4`** sem conflito).
+- Adicionado controle **Liga/Desliga** no menu principal do `AetherFork.cmd` (tecla **`M`**), alternando o loader `xinput1_4.dll`, `AetherMenu.asi` e `AetherCaos.asi` sem abrir nenhuma janela externa.
 - Adicionada verificação no pré-voo para pasta de saves duplicada (`runtime\data\7952987A\saves\saves`).

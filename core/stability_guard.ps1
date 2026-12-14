@@ -330,6 +330,8 @@ function Start-AetherGame {
     $xinputOff = Join-Path $binDir "xinput1_4.dll.disabled"
     $asiOn = Join-Path $binDir "mods\AetherMenu.asi"
     $asiOff = Join-Path $binDir "mods\AetherMenu.asi.disabled"
+    $caosOn = Join-Path $binDir "mods\AetherCaos.asi"
+    $caosOff = Join-Path $binDir "mods\AetherCaos.asi.disabled"
     if ($Config.aether_menu -and (-not $PreloadOnly)) {
         if ((Test-Path -LiteralPath $xinputOff) -and (-not (Test-Path -LiteralPath $xinputOn))) {
             Move-Item -LiteralPath $xinputOff -Destination $xinputOn -Force
@@ -337,12 +339,18 @@ function Start-AetherGame {
         if ((Test-Path -LiteralPath $asiOff) -and (-not (Test-Path -LiteralPath $asiOn))) {
             Move-Item -LiteralPath $asiOff -Destination $asiOn -Force
         }
+        if ((Test-Path -LiteralPath $caosOff) -and (-not (Test-Path -LiteralPath $caosOn))) {
+            Move-Item -LiteralPath $caosOff -Destination $caosOn -Force
+        }
     } else {
         if (Test-Path -LiteralPath $xinputOn) {
             Move-Item -LiteralPath $xinputOn -Destination $xinputOff -Force
         }
         if (Test-Path -LiteralPath $asiOn) {
             Move-Item -LiteralPath $asiOn -Destination $asiOff -Force
+        }
+        if (Test-Path -LiteralPath $caosOn) {
+            Move-Item -LiteralPath $caosOn -Destination $caosOff -Force
         }
     }
 
