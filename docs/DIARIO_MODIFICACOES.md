@@ -137,3 +137,21 @@ Este diário registra todas as melhorias aplicadas ao projeto `GTA6_AetherFork_U
 - **`core\crash_analyzer.ps1`:** diagnóstico para `D3D12SerializeVersionedRootSignature` / `D3D12 XDXR Error` e exibição automática das últimas linhas de `play.log` em falhas sem `crashes.log`.
 - **`core\config_manager.ps1` e `core\menu_cli.ps1`:** suporte a `first_person_fov` (menu Câmera `F`), `panel_scale` (menu Estabilidade `P`) e `parachute_guard` (menu Estabilidade `G`).
 - **`README.md`:** reescrito com guia passo a passo detalhado de instalação, execução e solução de problemas para novos usuários.
+
+---
+
+## 📅 2026-12-13 — Motor VODKA v0.7.1, Tema Visual Aether & AetherMod Menu (`F6`)
+
+### 1. Backup de Segurança
+- Criado backup completo em `backups\2026-12-13_pre_v071\` (incluindo `core\`, `scripts\`, `profiles\`, `docs\`, `active_config.json`, `larp.exe`, `shader-replace\` e cópia integral de `saves` e `storage`).
+
+### 2. Atualização do Motor (`vodka-main` v0.7.1 -> `runtime\bin\`)
+- **Fonte compilada:** `C:\Users\Admin\Desktop\Launchers\vodka-main` (`cargo build --release --locked -p larp` com `dxc.exe`).
+- **Melhorias integradas da `v0.7.1`:**
+  - **Partículas / Fumaça em GPUs 32-lane (NVIDIA):** correção de partículas piscando e trocando de textura.
+  - **Reflexos na água & Nuvens:** coordenadas full-res e separação de `scene color` na água (reduz pontos coloridos na borda), além de correção de layout de texturas 3D (nuvens) e flashes de exposição.
+  - **Novas opções integradas nos menus (`core\config_manager.ps1`, `core\stability_guard.ps1`, `core\menu_cli.ps1`):** `record_priority` (`LARP_RECORD_PRIORITY`), `sun_tile_pack` (`LARP_SUN_TILE_PACK`) e **Tema Visual Aether** (`LARP_OVERLAY_THEME = "obsidian;accent=#00e5ff;bg=#090d16;ok=#38bdf8;warn=#facc15"`) para o overlay `F9` e menu `F10`.
+
+### 3. AetherMod Menu In-Game (`F6`)
+- Integrado o módulo `runtime\mods\AetherModMenu.exe` com toggle direto no menu principal do `AetherFork.cmd` (tecla **`M`**).
+- Configurado em PT-BR com **`F6`** para abrir o menu completo dentro do jogo (spawn de carros, helicópteros, tanques, armas, bonecos, dinheiro, teleporte, noclip, clima) e atalhos remapeados para evitar qualquer conflito com `F7`, `F9` e `F10`.

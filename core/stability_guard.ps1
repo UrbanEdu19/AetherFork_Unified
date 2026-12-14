@@ -275,8 +275,21 @@ function Start-AetherGame {
     if ($Config.panel_scale) {
         $env:LARP_PANEL_SCALE = [string]$Config.panel_scale
     }
+    if ($Config.overlay_theme) {
+        if ($Config.overlay_theme -eq "aether") {
+            $env:LARP_OVERLAY_THEME = "obsidian;accent=#00e5ff;bg=#090d16;ok=#38bdf8;warn=#facc15"
+        } else {
+            $env:LARP_OVERLAY_THEME = [string]$Config.overlay_theme
+        }
+    }
     if ($Config.parachute_guard) {
         $env:LARP_PARACHUTE_GUARD = "1"
+    }
+    if ($Config.record_priority) {
+        $env:LARP_RECORD_PRIORITY = "1"
+    }
+    if ($Config.sun_tile_pack) {
+        $env:LARP_SUN_TILE_PACK = "1"
     }
     $env:LARP_DS_TRIGGERS = "1"
     $env:LARP_PROMPTS = "auto"
@@ -308,6 +321,13 @@ function Start-AetherGame {
     Write-Host "  FG: $($Config.frame_generation) ($($Config.frame_generator)) | Stream: $($Config.stream_budget_mb) MB | Card: $($Config.card_budget_mb) MB | Mips: $($Config.kept_mips_mb) MB" -ForegroundColor Gray
     Write-Host "  Log: $logPath" -ForegroundColor DarkGray
 
+    $modExe = Join-Path $RootDir "runtime\mods\AetherModMenu.exe"
+    $modProc = $null
+    if ($Config.mod_menu -and (-not $PreloadOnly) -and (Test-Path -LiteralPath $modExe)) {
+        Write-Host "  Mod Menu In-Game (F6): ATIVO" -ForegroundColor Cyan
+        $modProc = Start-Process -FilePath $modExe -WorkingDirectory (Split-Path -Parent $modExe) -WindowStyle Hidden -PassThru
+    }
+
     Push-Location (Join-Path $RootDir "runtime")
     try {
         $proc = Start-Process -FilePath $Hw.LarpExePath -ArgumentList $argsList -NoNewWindow -PassThru `
@@ -320,6 +340,9 @@ function Start-AetherGame {
         }
         $exitCode = $proc.ExitCode
     } finally {
+        if ($modProc -and (-not $modProc.HasExited)) {
+            Stop-Process -Id $modProc.Id -Force -ErrorAction SilentlyContinue
+        }
         Pop-Location
     }
 

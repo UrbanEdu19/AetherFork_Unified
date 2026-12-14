@@ -58,7 +58,11 @@ function Set-AetherConfigDefaults {
         first_person                = $false
         first_person_fov            = "default"
         panel_scale                 = "100%"
+        overlay_theme               = "aether"
         parachute_guard             = $true
+        mod_menu                    = $true
+        record_priority             = $false
+        sun_tile_pack               = $false
         ds_haptics                  = $true
         ds_touchpad                 = "auto"
         # Performance avançada / Memoria / Stream (incl. VODKA)

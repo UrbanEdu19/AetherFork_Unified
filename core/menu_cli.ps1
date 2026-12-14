@@ -74,8 +74,8 @@ function Show-Header {
         $script:Config.upscaler_mode, $script:Config.dlss_preset, $script:Config.frame_generation, $script:Config.frame_generator) -ForegroundColor Gray
     Write-Host ("  VRAM/Stream  : Stream={0} MB | Card={1} MB | TexDetail={2} | Mips={3} MB" -f `
         $script:Config.stream_budget_mb, $script:Config.card_budget_mb, $script:Config.texture_detail, $script:Config.kept_mips_mb) -ForegroundColor Gray
-    Write-Host ("  Pacing/Prote.: FPS={0} | Reflex={1} | PipeWait={2}ms | DRED={3} | AudioLock={4}" -f `
-        $script:Config.frame_rate, $script:Config.reflex, $script:Config.pipeline_wait_ms, $script:Config.d3d12_dred, $script:Config.audio_lock) -ForegroundColor Gray
+    Write-Host ("  Pacing/Prote.: FPS={0} | Reflex={1} | PipeWait={2}ms | ModMenu(F6)={3} | Tema={4}" -f `
+        $script:Config.frame_rate, $script:Config.reflex, $script:Config.pipeline_wait_ms, $script:Config.mod_menu, $script:Config.overlay_theme) -ForegroundColor Gray
     Write-Host "============================================================================" -ForegroundColor Cyan
 }
 
@@ -248,7 +248,10 @@ function Menu-Stability {
         Write-Host "  D. DSP Reverb CPU                 : $($script:Config.dsp_reverb) (off reduz stutter de som)"
         Write-Host "  W. Dynamic Weather Fix (Exp.)     : $($script:Config.weather_fix)"
         Write-Host "  P. Escala Overlay F9 (v0.7.0)     : $($script:Config.panel_scale)"
+        Write-Host "  T. Tema Overlay F9/F10 (Aether)   : $($script:Config.overlay_theme)"
         Write-Host "  G. Parachute Guard (v0.7.0)       : $($script:Config.parachute_guard)"
+        Write-Host "  R. Record Priority (v0.7.1)       : $($script:Config.record_priority)"
+        Write-Host "  S. Sun Tile Pack (v0.7.1)         : $($script:Config.sun_tile_pack)"
         Write-Host "  0. Voltar"
         $c = Read-Host "`nEscolha"
         switch ($c.ToUpperInvariant()) {
@@ -267,7 +270,10 @@ function Menu-Stability {
             "D" { $script:Config.dsp_reverb = Toggle-Bool $script:Config.dsp_reverb; Save-Active }
             "W" { $script:Config.weather_fix = Toggle-Bool $script:Config.weather_fix; Save-Active }
             "P" { $script:Config.panel_scale = Read-ChoiceFromList "Escala do Overlay F9" @("75%", "85%", "100%", "125%") ([string]$script:Config.panel_scale); Save-Active }
+            "T" { $script:Config.overlay_theme = Read-ChoiceFromList "Tema de Cores F9/F10" @("aether", "obsidian", "ember", "zinc", "ink") ([string]$script:Config.overlay_theme); Save-Active }
             "G" { $script:Config.parachute_guard = Toggle-Bool $script:Config.parachute_guard; Save-Active }
+            "R" { $script:Config.record_priority = Toggle-Bool $script:Config.record_priority; Save-Active }
+            "S" { $script:Config.sun_tile_pack = Toggle-Bool $script:Config.sun_tile_pack; Save-Active }
             "0" { return }
         }
     }
@@ -320,6 +326,7 @@ while ($true) {
     Write-Host "  4. Configurar FPS, Frame Gen, Pacing & Threads"
     Write-Host "  5. Configurar Estabilidade, Protecoes & Logs"
     Write-Host "  C. Configurar Camera, Sensibilidade & 1a Pessoa"
+    Write-Host "  M. Mod Menu In-Game (F6 - Carros/Armas/Mods): $($script:Config.mod_menu)"
     Write-Host "  6. Carregar / Salvar Perfis (Series S, Series X Safe, Hibrido, Custom)"
     Write-Host "  7. Corrigir NVIDIA Shader Heap para 2048 MiB (Anti-0x887A0005)"
     Write-Host "  8. Pre-compilar Pipelines (LARP_PRELOAD=1)"
@@ -338,6 +345,7 @@ while ($true) {
         "4" { Menu-Performance }
         "5" { Menu-Stability }
         "C" { Menu-Camera }
+        "M" { $script:Config.mod_menu = Toggle-Bool $script:Config.mod_menu; Save-Active }
         "6" { Menu-Profiles }
         "7" {
             if ($script:Hw.IsNvidia) {
