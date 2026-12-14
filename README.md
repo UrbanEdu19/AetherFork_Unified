@@ -13,6 +13,9 @@
   - GPU Texture Detiling, Sparse Textures e compactação de VRAM para GPUs de 8–10 GB.
   - Redução de engasgos ao mirar/dar zoom, saves em thread separada e `warm-manifest-v1.bin` para boot rápido (~10 s após o 1º cache).
   - Suporte a **DLSS**, **FSR 3.1**, **Intel XeSS 3.0.2**, resoluções **16:10 / Ultrawide**, **FOV em 1ª pessoa**, **Tema visual Aether (`F9`/`F10`)** e **Mouse Raw Thread** (`1:1` sem limite de giro).
+- **🎛️ AetherMenu In-Game (`F4`):**
+  - Menu nativo compilado em C++ e desenhado direto dentro do jogo (sem abrir janelas externas), com opção **Liga/Desliga** pela tecla **`M`** no `AetherFork.cmd`.
+  - Visual **Aether Cyan** (`#00E5FF`), idioma **PT-BR** padrão, permitindo spawnar **carros, helicópteros, tanques, barcos, Mod Shop completo, armas, bonecos/companheiros, roupas, dinheiro, teleporte, noclip e clima**.
 - **🛡️ Proteção Anti-Crash (`0x887A0005` / `XDXR`):**
   - Verifica antes de abrir o jogo se a **Agility SDK (`D3D12Core.dll`)**, **`SDL3.dll`**, **Pagefile**, **NVIDIA Shader Heap (`2048 MiB`)** e caminho (fora de pastas em nuvem) estão corretos.
 - **🩺 Diagnóstico Automático:**
@@ -76,6 +79,7 @@ Depois é só apertar **`1`** (**INICIAR JOGO**)!
 ---
 
 ## 🎮 Atalhos Dentro do Jogo
+- **`F4`** (ou **`RB + D-Pad Esquerda`** no controle) — Abre/fecha o **AetherMenu** (carros, helicópteros, tanques, armas, bonecos, roupas, dinheiro, teleporte, noclip e mais).
 - **`F9`** — Liga/desliga o painel de FPS, frametime e VRAM (com tema visual Aether e escala ajustável no menu `5`).
 - **`F10`** — Abre o menu interno de ajustes gráficos em tempo real (escala, FOV em 1ª pessoa, sharpening, FPS, etc.).
 - **`F7`** — Alterna câmera em primeira pessoa.

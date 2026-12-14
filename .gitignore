@@ -11,6 +11,7 @@ active_config.json
 *.err
 *.tmp
 *.bak
+*.disabled
 runtime/bin/shader-replace.bak/
 
 # SDKs e runtimes baixados localmente via setup-sdks.ps1 / get-runtimes.ps1

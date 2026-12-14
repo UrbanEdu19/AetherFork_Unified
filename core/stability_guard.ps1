@@ -33,6 +33,10 @@ function Test-AetherPreFlight {
     $errors = @()
 
     $binDir = Split-Path -Parent $Hw.LarpExePath
+    $nestedSaves = Join-Path (Split-Path -Parent $binDir) "data\7952987A\saves\saves"
+    if (Test-Path -LiteralPath $nestedSaves) {
+        $warnings += "Pasta duplicada detectada em runtime\data\7952987A\saves\saves (pode impedir o jogo de ler seu save)."
+    }
     $d3d12Core = Join-Path $binDir "D3D12\D3D12Core.dll"
     $sdl3Dll = Join-Path $binDir "SDL3.dll"
     if (-not (Test-Path -LiteralPath $d3d12Core)) {
@@ -320,6 +324,27 @@ function Start-AetherGame {
     Write-Host "  Console: $($Config.console) | Res: $($Config.resolution) | Upscaler: $($Config.upscaler) ($($Config.upscaler_mode), preset $($Config.dlss_preset))" -ForegroundColor Gray
     Write-Host "  FG: $($Config.frame_generation) ($($Config.frame_generator)) | Stream: $($Config.stream_budget_mb) MB | Card: $($Config.card_budget_mb) MB | Mips: $($Config.kept_mips_mb) MB" -ForegroundColor Gray
     Write-Host "  Log: $logPath" -ForegroundColor DarkGray
+
+    # AetherMenu In-Game (F4) - Liga/Desliga via arquivo .asi e loader xinput1_4.dll
+    $xinputOn = Join-Path $binDir "xinput1_4.dll"
+    $xinputOff = Join-Path $binDir "xinput1_4.dll.disabled"
+    $asiOn = Join-Path $binDir "mods\AetherMenu.asi"
+    $asiOff = Join-Path $binDir "mods\AetherMenu.asi.disabled"
+    if ($Config.aether_menu -and (-not $PreloadOnly)) {
+        if ((Test-Path -LiteralPath $xinputOff) -and (-not (Test-Path -LiteralPath $xinputOn))) {
+            Move-Item -LiteralPath $xinputOff -Destination $xinputOn -Force
+        }
+        if ((Test-Path -LiteralPath $asiOff) -and (-not (Test-Path -LiteralPath $asiOn))) {
+            Move-Item -LiteralPath $asiOff -Destination $asiOn -Force
+        }
+    } else {
+        if (Test-Path -LiteralPath $xinputOn) {
+            Move-Item -LiteralPath $xinputOn -Destination $xinputOff -Force
+        }
+        if (Test-Path -LiteralPath $asiOn) {
+            Move-Item -LiteralPath $asiOn -Destination $asiOff -Force
+        }
+    }
 
     Push-Location (Join-Path $RootDir "runtime")
     try {

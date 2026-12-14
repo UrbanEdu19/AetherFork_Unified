@@ -60,6 +60,7 @@ function Set-AetherConfigDefaults {
         panel_scale                 = "100%"
         overlay_theme               = "aether"
         parachute_guard             = $true
+        aether_menu                 = $true
         record_priority             = $false
         sun_tile_pack               = $false
         ds_haptics                  = $true
