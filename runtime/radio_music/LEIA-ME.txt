@@ -1,0 +1,2 @@
+Coloque suas musicas aqui (MP3, FLAC, WAV, OGG, M4A, AAC).
+Depois, no launcher, aperte [R] -> [4] e escolha a fonte "local" para tocar estas musicas na radio Aether FM.

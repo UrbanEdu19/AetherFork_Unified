@@ -1,0 +1,61 @@
+# Build output
+build/
+build-dev/
+build-vise/
+out/
+target/
+__pycache__/
+*.pyc
+.vs/
+*.user
+
+# Anything made from game files stays out of git (COMMUNITY_RULES.md, section 2); tools/check_repo.py checks it
+data/
+*.viap
+*.ycd
+*.rpf
+*.tsv
+# the two game-sourced tables accepted in git by name (tools/check_repo.py, GAME_OK): tracked, so not ignored
+!config/catalogues/catalogue_names.tsv
+!config/catalogues/named_outfits.tsv
+*.json
+*.bin
+*.skel
+*.mesh
+*.oft
+*.dds
+*.glb
+*.gfx
+animations.html
+hud_dump.txt
+# Motion capture: someone else's work under its own license; players download it themselves
+*.bvh
+*.fbx
+shots/
+*.log
+
+# Binaries: everything builds from source
+*.dll
+*.asi
+*.exe
+*.pdb
+*.jpg
+*.png
+!HotCofVIe.png
+!images/*.jpg
+!scripts/hotcofvie/portraits/*.jpg
+
+# setup.py answers (your game folder, launch command)
+setup.ini
+
+# Editors' and Windows' own leftovers
+.vscode/
+.idea/
+*.swp
+*~
+*.bak
+*.orig
+*.rej
+Thumbs.db
+desktop.ini
+scripts/hotcofvie/icons/

@@ -105,6 +105,8 @@ function Invoke-AetherLogDiagnosis {
                     Write-Host "   -> CAUSA: Series S nao suporta 'upscaler_mode = native' em 1080p. Use 'quality' ou 'balanced'." -ForegroundColor Red
                 } elseif ($joined -match "0x1ce6e13|0x29defb1") {
                     Write-Host "   -> CAUSA: Arquivo .rpf corrompido ou truncado na pasta do jogo. Re-copie os arquivos do jogo." -ForegroundColor Red
+                } elseif ($joined -match "0x247af2d") {
+                    Write-Host "   -> CAUSA: Falha de alocacao/leitura de arquivo ou recurso ausente (+0x247af2d). Valide a pasta do jogo e o Pagefile." -ForegroundColor Red
                 } elseif ($joined -match "0x2215c35|0x23cf683") {
                     Write-Host "   -> CAUSA: Watchdog de 30s durante compilacao inicial de shaders/pipelines." -ForegroundColor Red
                     Write-Host "   -> ACAO: Inicie novamente ou rode 'Pre-compilar Pipelines' — os shaders ja compilados ficam salvos." -ForegroundColor Green
@@ -132,6 +134,13 @@ function Invoke-AetherLogDiagnosis {
             } elseif ($ExitCode -eq -1073740791) {
                 Write-Host "   -> 0xC0000409 (WaterTarget / Commit Limit / iGPU selecionada)." -ForegroundColor White
                 Write-Host "   -> ACAO: Verifique o Pagefile do Windows (>= 2x RAM em SSD) e force larp.exe para GPU de Alto Desempenho nas Configuracoes Graficas do Windows." -ForegroundColor Green
+            } elseif ($ExitCode -eq -2005270523) {
+                Write-Host "   -> 0x887A0005 (DXGI_ERROR_DEVICE_REMOVED): GPU travou ou Shader Heap NVIDIA < 2048 MiB." -ForegroundColor Red
+                Write-Host "   -> ACAO: Rode a opcao [7] (NVIDIA Shader Heap 2048 MiB) no menu principal e verifique a temperatura/OC da GPU." -ForegroundColor Green
+            } elseif ($ExitCode -eq -1073741819) {
+                Write-Host "   -> 0xC0000005 (Access Violation): Memoria insuficiente, mod conflitante ou DLL desatualizada." -ForegroundColor Red
+            } elseif ($ExitCode -eq -2147483645) {
+                Write-Host "   -> 0x80000003 (Breakpoint): Verifique arquivos .rpf, ttdb_graphics.ttpf ou Pagefile." -ForegroundColor Red
             }
         }
     }

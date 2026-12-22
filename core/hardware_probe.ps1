@@ -22,6 +22,7 @@ function Get-AetherHardwareInfo {
         TtdbGraphicsOk    = $false
         LarpExePath       = (Join-Path $RootDir "runtime\bin\larp.exe")
         HagsEnabled       = $true
+        DeveloperMode     = $false
         GpuPrefHighPerf   = $true
         ConflictingApps   = @()
     }
@@ -97,6 +98,11 @@ function Get-AetherHardwareInfo {
             $info.HagsEnabled = ($hwSch -eq 2)
         } catch {}
     }
+    try {
+        $devKey = "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock"
+        $devVal = (Get-ItemProperty -Path $devKey -Name "AllowDevelopmentWithoutDevLicense" -ErrorAction SilentlyContinue).AllowDevelopmentWithoutDevLicense
+        $info.DeveloperMode = ($devVal -eq 1)
+    } catch {}
     try {
         $prefKey = "HKCU:\Software\Microsoft\DirectX\UserGpuPreferences"
         $prefVal = (Get-ItemProperty -Path $prefKey -Name $info.LarpExePath -ErrorAction SilentlyContinue).($info.LarpExePath)

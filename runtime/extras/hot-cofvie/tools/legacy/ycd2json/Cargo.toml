@@ -1,0 +1,19 @@
+[package]
+name = "ycd2json"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "GPL-3.0-only"  # it links OpenRAGE's crates, which are GPL-3.0-only
+description = "GTA V clip dictionaries (.ycd) as JSON keyframes, read with OpenRAGE's rage-formats"
+
+# Its own workspace: not part of OpenRAGE's.
+[workspace]
+
+# OpenRAGE (https://github.com/Two-Play/openRAGE, GPL-3.0-only) reads the GTA V files; pinned to the commit this
+# was built and tested with. To build against a local checkout instead, add to .cargo/config.toml:
+#   [patch."https://github.com/Two-Play/openRAGE"]
+#   rage-formats = { path = "<checkout>/crates/rage-formats" }
+#   rage-resource = { path = "<checkout>/crates/rage-resource" }
+[dependencies]
+rage-formats = { git = "https://github.com/Two-Play/openRAGE", rev = "982468fc8615d7ffefa43f028c99af14b05e2d37" }
+rage-resource = { git = "https://github.com/Two-Play/openRAGE", rev = "982468fc8615d7ffefa43f028c99af14b05e2d37" }

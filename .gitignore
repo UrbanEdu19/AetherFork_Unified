@@ -1,5 +1,6 @@
 # Dados locais, caches, backups e logs de execucao
 backups/
+docs/DIARIO_MODIFICACOES.md
 runtime/cache/
 runtime/data/
 runtime/logs/

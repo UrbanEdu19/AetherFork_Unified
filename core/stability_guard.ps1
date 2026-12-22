@@ -97,11 +97,19 @@ function Test-AetherPreFlight {
     if ($Hw.IsNvidia -and -not $Hw.HagsEnabled) {
         $warnings += "Agendamento de GPU acelerado por hardware (HAGS) esta desativado; recomendado ativar no Windows para DLSS Frame Generation e menor latencia."
     }
+    if ($Config.frame_generation -ne "off" -and -not $Hw.DeveloperMode) {
+        $warnings += "Modo de Desenvolvedor do Windows esta desativado; recomendado ativar (Configuracoes > Sistema > Para desenvolvedores) para melhor compatibilidade com Frame Generation / Streamline."
+    }
     if (-not $Hw.GpuPrefHighPerf) {
         $warnings += "Mais de uma GPU detectada e $($Hw.LarpExePath) nao esta forcado para 'Alto Desempenho' nas Configuracoes Graficas do Windows (risco de 0xC0000409)."
     }
     if ($Hw.ConflictingApps -and $Hw.ConflictingApps.Count -gt 0) {
         $warnings += "Apps/overlays ativos que podem causar conflito ou queda de FPS: $($Hw.ConflictingApps -join ', ')."
+    }
+
+    if (Get-Command Test-AetherModsConflicts -ErrorAction SilentlyContinue) {
+        $modWarnings = Test-AetherModsConflicts -Config $Config -RootDir (Split-Path -Parent $binDir | Split-Path -Parent)
+        if ($modWarnings) { $warnings += $modWarnings }
     }
 
     return [PSCustomObject]@{
@@ -153,6 +161,17 @@ function Start-AetherGame {
     if ($Config.mfg_unlocker -and (Test-Path -LiteralPath $mfgDll)) {
         $env:LARP_MFG_UNLOCKER = $mfgDll
     }
+    $dlssInt8Dir = Join-Path $binDir "dlss-int8"
+    if ($Config.dlss_int8 -and (Test-Path -LiteralPath $dlssInt8Dir)) {
+        $env:LARP_DLSS_INT8 = "1"
+        $env:LARP_DLSS_INT8_DIR = $dlssInt8Dir
+    }
+    if ($Config.crowd_density -and $Config.crowd_density -ne "default") {
+        $env:LARP_CROWD_DENSITY = [string]$Config.crowd_density
+    }
+    if ($Config.traffic_density -and $Config.traffic_density -ne "default") {
+        $env:LARP_TRAFFIC_DENSITY = [string]$Config.traffic_density
+    }
     $env:LARP_SHADER_REPLACE = Join-Path $binDir "shader-replace"
     $env:LARP_LANGUAGE = "pt-BR"
     if ($Config.game_language) {
@@ -198,9 +217,17 @@ function Start-AetherGame {
     $env:LARP_HUD_SCALE = [string]$Config.hud_scale
     $env:LARP_FG_BACKEND = [string]$Config.fg_backend
     $env:LARP_REFLEX_SLEEP = if ($Config.reflex_sleep) { "1" } else { "0" }
+    $latewarpDll = Join-Path $binDir "dlss\nvngx_latewarp.dll"
+    if (Test-Path -LiteralPath $latewarpDll) {
+        $env:LARP_LATEWARP_PATH = $latewarpDll
+    }
+    if ($Config.frame_warp -and $Config.frame_warp_reach) {
+        $env:LARP_FRAME_WARP_MAX_DEG = [string]$Config.frame_warp_reach
+    }
     $env:LARP_NVIDIA_SHADOW_REPLACE = [string]$Config.nvidia_shadow_replace
     $env:LARP_SKIP_INTRO = if ($Config.skip_intro) { "1" } else { "0" }
     $env:LARP_SKIP_BINK = [string]$Config.skip_bink
+    $env:LARP_RAIN_FIX = if ($Config.rain_fix) { "1" } else { "0" }
 
     # Memoria, VRAM & Anti-Pop-in
     $env:LARP_KEPT_MIPS_MB = [string]$Config.kept_mips_mb
@@ -260,10 +287,55 @@ function Start-AetherGame {
         $env:LARP_PRELOAD_THREADS = [string]$Config.preload_threads
     }
 
-    # Otimizacoes nativas do motor VODKA (DXCache Trimmer, Audio Async, RT Fast Trace)
+    # Otimizacoes nativas do motor VODKA v0.7.7 (DXCache Trimmer, Audio P-Cores, RT Fast Trace & Compact, Copy Slab Reuse, Send As Prepared)
     $env:LARP_DRIVER_CACHE_TRIM = if ($Config.driver_cache_trim) { "1" } else { "0" }
     $env:LARP_AUDIO_ASYNC = if ($Config.audio_async) { "1" } else { "0" }
+    if ($Config.audio_cores) {
+        $env:LARP_AUDIO_CORES = [string]$Config.audio_cores
+    }
+    $env:LARP_AUDIO_MMCSS = if ($Config.audio_mmcss) { "1" } else { "0" }
+    $env:LARP_THIN_LARGEST_FIRST = if ($Config.thin_largest_first) { "1" } else { "0" }
+    $env:LARP_THIN_STREAM_YIELD = if ($Config.thin_stream_yield) { "1" } else { "0" }
+    $env:LARP_GPU_DETILE = if ($Config.gpu_detile) { "1" } else { "0" }
+    $env:LARP_COMPACT_TEXTURES = if ($Config.compact_textures) { "1" } else { "0" }
+    $env:LARP_COPY_SLAB_REUSE = if ($Config.copy_slab_reuse) { "1" } else { "0" }
+    $env:LARP_RT_COMPACT_PREBUILT = if ($Config.rt_compact_prebuilt) { "1" } else { "0" }
+    if ($Config.sync_log) {
+        $env:LARP_SYNC_LOG = "1"
+    }
+    if ($Hw.RamGb -le 16 -and (-not $env:MIMALLOC_PURGE_DELAY)) {
+        $env:MIMALLOC_PURGE_DELAY = "10"
+    }
+    # No VODKA v0.7.7, LARP_SEND_AS_PREPARED=1 (adaptive sendprep splitting) e o padrao de alta performance
+    if ($null -ne $Config.send_as_prepared -and (-not $Config.send_as_prepared)) {
+        $env:LARP_SEND_AS_PREPARED = "0"
+    } else {
+        $env:LARP_SEND_AS_PREPARED = "1"
+    }
     $env:LARP_RT_FAST_TRACE = if ($Config.rt_fast_trace) { "1" } else { "0" }
+
+    # Otimizacoes VODKA v0.8.0 / v0.8.1 (Paralelismo CPU, EcoQoS, Pacing & Reflex Sleep)
+    $env:LARP_DISABLE_ECOQOS = if ($Config.disable_ecoqos) { "1" } else { "0" }
+    $env:LARP_PINGPONG_EXCHANGE = if ($Config.pingpong_exchange) { "1" } else { "0" }
+    if ($Config.subrender_workers -and $Config.subrender_workers -ne "auto") {
+        $env:LARP_SUBRENDER_WORKERS = [string]$Config.subrender_workers
+    }
+    if ($Config.lighting_split -eq "off") {
+        $env:LARP_LIGHTING_SPLIT = "0"
+    } else {
+        $env:LARP_LIGHTING_SPLIT = "1"
+        if ($Config.lighting_split -eq "3way") { $env:LARP_LIGHTING_SPLIT_3WAY = "1" }
+        elseif ($Config.lighting_split -eq "4way") { $env:LARP_LIGHTING_SPLIT_4WAY = "1" }
+    }
+    $env:LARP_P11_SPLIT = if ($Config.p11_split) { "1" } else { "0" }
+    $env:LARP_FRAME_CATCH_UP = if ($Config.frame_catch_up) { "1" } else { "0" }
+    $env:LARP_FLIP_REBASE = if ($Config.flip_rebase) { "1" } else { "0" }
+    if ($Config.sl_reflex_sleep) {
+        $env:LARP_SL_REFLEX_SLEEP = [string]$Config.sl_reflex_sleep
+    }
+    if ([int]$Config.present_max_inflight -gt 0) {
+        $env:LARP_PRESENT_MAX_INFLIGHT = [string]$Config.present_max_inflight
+    }
 
     # Diagnostico & Watchdog (no VODKA, LARP_D3D12_DRED usa .is_some(), entao so definimos se ativo!)
     if ($Config.d3d12_dred) {
@@ -281,9 +353,25 @@ function Start-AetherGame {
     }
     if ($Config.overlay_theme) {
         if ($Config.overlay_theme -eq "aether") {
-            $env:LARP_OVERLAY_THEME = "obsidian;accent=#00e5ff;bg=#090d16;ok=#38bdf8;warn=#facc15"
+            $env:LARP_OVERLAY_THEME = "aether;accent=#f59e0b;bg=#070709;bg-elevated=#0e0e13;surface=#16161d;surface-hover=#22222c;border=#262630;ok=#34d399;warn=#fbbf24"
         } else {
             $env:LARP_OVERLAY_THEME = [string]$Config.overlay_theme
+        }
+    }
+    if ($Config.overlay_opacity) {
+        $env:LARP_OVERLAY_OPACITY = [string]$Config.overlay_opacity
+    }
+
+    # Garante que o menu F4 (AetherMenu) siga o mesmo padrao visual Aether + PT-BR
+    $aetherMenuIni = Join-Path $binDir "mods\AetherMenu\settings.ini"
+    if (($Config.overlay_theme -eq "aether") -and (Test-Path -LiteralPath $aetherMenuIni)) {
+        $iniRaw = Get-Content -LiteralPath $aetherMenuIni -Raw -ErrorAction SilentlyContinue
+        if ($iniRaw) {
+            $iniUpdated = $iniRaw -replace "(?m)^theme_file=.*$", "theme_file=aether.ini"
+            $iniUpdated = $iniUpdated -replace "(?m)^language=.*$", "language=pt-BR"
+            if ($iniUpdated -ne $iniRaw) {
+                Set-Content -LiteralPath $aetherMenuIni -Value $iniUpdated -NoNewline -Encoding UTF8
+            }
         }
     }
     if ($Config.parachute_guard) {
@@ -325,6 +413,13 @@ function Start-AetherGame {
     Write-Host "  FG: $($Config.frame_generation) ($($Config.frame_generator)) | Stream: $($Config.stream_budget_mb) MB | Card: $($Config.card_budget_mb) MB | Mips: $($Config.kept_mips_mb) MB" -ForegroundColor Gray
     Write-Host "  Log: $logPath" -ForegroundColor DarkGray
 
+    # Sincroniza configuracoes dos mods unificados (AetherMandy, AetherRadio, AetherWardrobe, AetherSwap)
+    $modsMgrPath = Join-Path $RootDir "core\mods_manager.ps1"
+    if (Test-Path -LiteralPath $modsMgrPath) {
+        . $modsMgrPath
+        Sync-AetherModsState -Config $Config -RootDir $RootDir -GameBinDir $binDir
+    }
+
     # AetherMenu In-Game (F4) - Liga/Desliga via arquivo .asi e loader xinput1_4.dll
     $xinputOn = Join-Path $binDir "xinput1_4.dll"
     $xinputOff = Join-Path $binDir "xinput1_4.dll.disabled"
@@ -332,6 +427,8 @@ function Start-AetherGame {
     $asiOff = Join-Path $binDir "mods\AetherMenu.asi.disabled"
     $caosOn = Join-Path $binDir "mods\AetherCaos.asi"
     $caosOff = Join-Path $binDir "mods\AetherCaos.asi.disabled"
+    $plusOn = Join-Path $binDir "mods\AetherPlus.asi"
+    $plusOff = Join-Path $binDir "mods\AetherPlus.asi.disabled"
     if ($Config.aether_menu -and (-not $PreloadOnly)) {
         if ((Test-Path -LiteralPath $xinputOff) -and (-not (Test-Path -LiteralPath $xinputOn))) {
             Move-Item -LiteralPath $xinputOff -Destination $xinputOn -Force
@@ -342,6 +439,9 @@ function Start-AetherGame {
         if ((Test-Path -LiteralPath $caosOff) -and (-not (Test-Path -LiteralPath $caosOn))) {
             Move-Item -LiteralPath $caosOff -Destination $caosOn -Force
         }
+        if ((Test-Path -LiteralPath $plusOff) -and (-not (Test-Path -LiteralPath $plusOn))) {
+            Move-Item -LiteralPath $plusOff -Destination $plusOn -Force
+        }
     } else {
         if (Test-Path -LiteralPath $xinputOn) {
             Move-Item -LiteralPath $xinputOn -Destination $xinputOff -Force
@@ -351,6 +451,9 @@ function Start-AetherGame {
         }
         if (Test-Path -LiteralPath $caosOn) {
             Move-Item -LiteralPath $caosOn -Destination $caosOff -Force
+        }
+        if (Test-Path -LiteralPath $plusOn) {
+            Move-Item -LiteralPath $plusOn -Destination $plusOff -Force
         }
     }
 

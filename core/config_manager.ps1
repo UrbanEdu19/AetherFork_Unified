@@ -1,4 +1,4 @@
-﻿# core\config_manager.ps1
+# core\config_manager.ps1
 # Carregamento, salvamento e sincronizacao de perfis JSON com settings.ini do runtime.
 
 function Get-AetherProfilesDir {
@@ -61,11 +61,34 @@ function Set-AetherConfigDefaults {
         overlay_theme               = "aether"
         parachute_guard             = $true
         aether_menu                 = $true
+        # Recursos In-Game & Mods Unificados (AetherMandy, AetherRadio/Spotify, AetherWardrobe, AetherSwap, NativeControls)
+        mandy_edition               = $false
+        mandy_outfit_key            = "="
+        aether_radio                = $true
+        aether_radio_station        = "Aether FM"
+        aether_radio_source         = "spotify"
+        aether_radio_pause_unfocused = $false
+        aether_radio_volume         = 80
+        aether_radio_album_art      = $true
+        aether_radio_continuous     = $false
+        aether_radio_pause_on_start = $true
+        aether_radio_world_radios   = $false
+        aether_radio_controller_skip = $true
+        aether_radio_auto_update    = "off"
+        native_controls             = $false
+        aether_mp                   = $false
+        homestead                   = $true
+        aether_wardrobe             = $false
+        aether_wardrobe_autobackup  = $true
+        aether_swap                 = $false
+        aether_swap_lucia           = "Lucia"
+        aether_swap_jason           = "Jason"
+        aether_swap_own_body        = $true
         record_priority             = $false
         sun_tile_pack               = $false
         ds_haptics                  = $true
         ds_touchpad                 = "auto"
-        # Performance avançada / Memoria / Stream (incl. VODKA)
+        # Performance avancada / Memoria / Stream (VODKA v0.7.7)
         descriptor_stripes          = 1
         nvapi_cvv                   = "default"
         skip_bink                   = "0"
@@ -73,6 +96,8 @@ function Set-AetherConfigDefaults {
         fg_backend                  = "ngx"
         mfg_unlocker                = $false
         reflex_sleep                = $true
+        frame_warp                  = $false
+        frame_warp_reach            = "1.9"
         wait_spin_us                = 20
         nvidia_shadow_replace       = "auto"
         residency_priority          = $true
@@ -85,7 +110,38 @@ function Set-AetherConfigDefaults {
         amd_glass_prepass           = $false
         driver_cache_trim           = $true
         audio_async                 = $true
+        audio_cores                 = "fast"
+        audio_mmcss                 = $false
         rt_fast_trace               = $true
+        rt_compact_prebuilt         = $true
+        copy_slab_reuse             = $true
+        send_as_prepared            = $true
+        thin_stream_yield           = $false
+        sync_log                    = $false
+        rain_fix                    = $false
+        perf_alerts                 = "auto"
+        draw_scale                  = "100%"
+        hdr_peak_brightness         = 1000
+        hdr_black_level             = 50
+        hdr_brightness              = 50
+        tree_tessellation_enabled   = "off"
+        crowd_density               = "default"
+        traffic_density             = "default"
+        dlss_int8                   = $false
+        thin_largest_first          = $true
+        gpu_detile                  = $true
+        compact_textures            = $true
+        # Otimizacoes VODKA v0.8.0 / v0.8.1 (CPU Parallelism, EcoQoS, Frame Pacing & Overlay)
+        disable_ecoqos              = $true
+        pingpong_exchange           = $false
+        subrender_workers           = "auto"
+        lighting_split              = "on"
+        p11_split                   = $true
+        frame_catch_up              = $true
+        flip_rebase                 = $true
+        sl_reflex_sleep             = "auto"
+        present_max_inflight        = 0
+        overlay_opacity             = "80%"
     }
 
     foreach ($k in $defaults.Keys) {
@@ -149,6 +205,10 @@ function Sync-AetherSettingsIni {
         "resolution = $($Config.resolution)",
         "display_mode = $(if ($Config.borderless) { 'borderless' } else { 'windowed' })",
         "hdr = $(if ($Config.hdr) { 'on' } else { 'off' })",
+        "hdr_peak_brightness = $($Config.hdr_peak_brightness)",
+        "hdr_black_level = $($Config.hdr_black_level)",
+        "hdr_brightness = $($Config.hdr_brightness)",
+        "hdr_paper_white = $($Config.hdr_paper_white)",
         "frame_rate = $($Config.frame_rate)",
         "upscaler = $($Config.upscaler)",
         "upscaler_mode = $upscalerModeIni",
@@ -163,6 +223,8 @@ function Sync-AetherSettingsIni {
         "first_person = $(if ($Config.first_person) { 'on' } else { 'off' })",
         "first_person_fov = $($Config.first_person_fov)",
         "panel_scale = $($Config.panel_scale)",
+        "perf_alerts = $($Config.perf_alerts)",
+        "draw_scale = $($Config.draw_scale)",
         "vignette = $(if ($Config.vignette) { 'on' } else { 'off' })",
         "aim_vignette = $(if ($Config.aim_vignette) { 'on' } else { 'off' })",
         "dark_edges = $(if ($Config.dark_edges) { 'on' } else { 'off' })",
@@ -172,7 +234,8 @@ function Sync-AetherSettingsIni {
         "",
         "[untested]",
         "directional_shadow_quality = $($Config.directional_shadow_quality)",
-        "global_illumination_quality = $($Config.global_illumination_quality)"
+        "global_illumination_quality = $($Config.global_illumination_quality)",
+        "tree_tessellation_enabled = $($Config.tree_tessellation_enabled)"
     )
     Set-Content -LiteralPath $iniPath -Value ($lines -join "`r`n") -Encoding UTF8
     return $iniPath

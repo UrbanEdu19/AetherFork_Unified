@@ -1,4 +1,4 @@
-# core\menu_cli.ps1
+﻿# core\menu_cli.ps1
 # Menu Interativo Completo de Configuracao Manual - GTA6 AetherFork Unified
 
 param(
@@ -10,6 +10,7 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $RootDir "core\config_manager.ps1")
 . (Join-Path $RootDir "core\crash_analyzer.ps1")
 . (Join-Path $RootDir "core\stability_guard.ps1")
+. (Join-Path $RootDir "core\mods_manager.ps1")
 
 $script:Hw = Get-AetherHardwareInfo -RootDir $RootDir
 $script:Config = Initialize-AetherActiveConfig -RootDir $RootDir
@@ -53,6 +54,47 @@ function Toggle-Bool {
     return (-not $Val)
 }
 
+function Format-StatusBadge {
+    param([bool]$Val)
+    if ($Val) { return "[LIGADO]" }
+    return "[DESLIGADO]"
+}
+
+function Show-InfoBalloon {
+    param(
+        [string]$Title = "DICA",
+        [string[]]$Lines,
+        [string]$BorderColor = "DarkCyan",
+        [string]$TextColor = "White"
+    )
+    $width = 76
+    $topTitle = "─ $Title "
+    $fillLen = [Math]::Max(0, $width - $topTitle.Length - 2)
+    Write-Host ("  ┌" + $topTitle + ("─" * $fillLen) + "┐") -ForegroundColor $BorderColor
+    foreach ($line in $Lines) {
+        $words = $line -split " "
+        $curr = ""
+        foreach ($w in $words) {
+            if (($curr.Length + $w.Length + 1) -gt ($width - 4)) {
+                $pad = " " * [Math]::Max(0, ($width - 4) - $curr.Length)
+                Write-Host "  │ " -NoNewline -ForegroundColor $BorderColor
+                Write-Host ($curr + $pad) -NoNewline -ForegroundColor $TextColor
+                Write-Host " │" -ForegroundColor $BorderColor
+                $curr = $w
+            } else {
+                $curr = if ($curr) { "$curr $w" } else { $w }
+            }
+        }
+        if ($curr -or $line -eq "") {
+            $pad = " " * [Math]::Max(0, ($width - 4) - $curr.Length)
+            Write-Host "  │ " -NoNewline -ForegroundColor $BorderColor
+            Write-Host ($curr + $pad) -NoNewline -ForegroundColor $TextColor
+            Write-Host " │" -ForegroundColor $BorderColor
+        }
+    }
+    Write-Host ("  └" + ("─" * ($width - 2)) + "┘") -ForegroundColor $BorderColor
+}
+
 function Show-Header {
     Clear-Host
     $heapColor = if ($script:Hw.NvShaderHeapMb -ge 2048 -or -not $script:Hw.IsNvidia) { "Green" } else { "Red" }
@@ -75,14 +117,31 @@ function Show-Header {
     Write-Host ("  VRAM/Stream  : Stream={0} MB | Card={1} MB | TexDetail={2} | Mips={3} MB" -f `
         $script:Config.stream_budget_mb, $script:Config.card_budget_mb, $script:Config.texture_detail, $script:Config.kept_mips_mb) -ForegroundColor Gray
     Write-Host ("  Pacing/Prote.: FPS={0} | Reflex={1} | PipeWait={2}ms | AetherMenu(F4)={3} | Tema={4}" -f `
-        $script:Config.frame_rate, $script:Config.reflex, $script:Config.pipeline_wait_ms, $script:Config.aether_menu, $script:Config.overlay_theme) -ForegroundColor Gray
+        $script:Config.frame_rate, $script:Config.reflex, $script:Config.pipeline_wait_ms, (Format-StatusBadge $script:Config.aether_menu), $script:Config.overlay_theme) -ForegroundColor Gray
     Write-Host "============================================================================" -ForegroundColor Cyan
+
+    if (-not $script:Hw.GameExeExists) {
+        Show-InfoBalloon -Title "ATENCAO: PASTA DO JOGO NAO CONFIGURADA" -BorderColor "Yellow" -TextColor "Yellow" -Lines @(
+            "O launcher ainda nao sabe onde esta o arquivo 'game_scarlett_master.exe'.",
+            "Aperte [G] no menu principal e cole o caminho da pasta do seu jogo."
+        )
+    } elseif ($script:Hw.IsNvidia -and $script:Hw.NvShaderHeapMb -lt 2048) {
+        Show-InfoBalloon -Title "DICA DE ESTABILIDADE NVIDIA" -BorderColor "Yellow" -TextColor "Yellow" -Lines @(
+            "Seu Shader Heap esta abaixo de 2048 MiB. Isso pode causar fechamentos (0x887A0005).",
+            "Aperte [7] no menu principal para corrigir automaticamente."
+        )
+    }
 }
 
 function Menu-Video {
     while ($true) {
         Show-Header
+        Show-InfoBalloon -Title "DICA DE FPS & GRAFICOS" -BorderColor "Yellow" -TextColor "Gray" -Lines @(
+            "Quer mais FPS? Use Console 'series-s', Escala '0.54' ou '0.62', e Sombras/GI em 'low' ou 'medium'.",
+            "Quer mais qualidade? Use 'series-x', Escala 'quality' e Sombras/GI em 'high'. Ou aperte [A]!"
+        )
         Write-Host "  [CONFIGURACAO 1: PERFIL BASE, RESOLUCAO, NITIDEZ & IMAGEM]" -ForegroundColor Yellow
+        Write-Host "  A. [AUTO] Aplicar Preset Rapido de FPS / Graficos (1 Clique)" -ForegroundColor Green
         Write-Host "  1. Console Base          : $($script:Config.console)"
         Write-Host "  2. Resolucao de Saida    : $($script:Config.resolution)"
         Write-Host "  3. Upscaler              : $($script:Config.upscaler)"
@@ -99,9 +158,40 @@ function Menu-Video {
         Write-Host "  V. VSync Explicito       : $($script:Config.vsync)"
         Write-Host "  B. Ocultar Banner Shader : $($script:Config.hide_pipeline_banner)"
         Write-Host "  U. HUD Ultrawide/Escala  : $($script:Config.hud_placement) / $($script:Config.hud_scale)"
+        Write-Host "  O. Tessellation Arvores  : $($script:Config.tree_tessellation_enabled) ('off' evita flicker e ganha FPS)"
+        Write-Host "  P. Perf Alerts (F11)     : $($script:Config.perf_alerts) (Auto=avisa gargalos; F11 dispensa)"
+        Write-Host "  D. Escala Draw Distance  : $($script:Config.draw_scale)"
+        Write-Host "  N. Filtro Nitidez        : $($script:Config.upscaler_sharpener) (rcas, cas, nis, off)"
+        Write-Host "  E. Efeitos Visuais       : DoF=$($script:Config.depth_of_field) | Vinheta=$($script:Config.vignette) | Calor=$($script:Config.heat_haze)"
         Write-Host "  0. Voltar"
         $c = Read-Host "`nEscolha"
         switch ($c.ToUpperInvariant()) {
+            "A" {
+                $preset = Read-ChoiceFromList "Escolha o Preset Rapido" @("FPS Maximo (Fluidez Extrema)", "Equilibrado (Visual + FPS)", "Qualidade Cinema (Graficos Altos)") "Equilibrado (Visual + FPS)"
+                if ($preset -eq "FPS Maximo (Fluidez Extrema)") {
+                    $script:Config.console = "series-s"
+                    $script:Config.upscaler_mode = "0.54"
+                    $script:Config.directional_shadow_quality = "low"
+                    $script:Config.global_illumination_quality = "low"
+                    $script:Config.motion_blur = "off"
+                    $script:Config.sharpening = "0.2"
+                } elseif ($preset -eq "Equilibrado (Visual + FPS)") {
+                    $script:Config.console = "series-s"
+                    $script:Config.upscaler_mode = "0.62"
+                    $script:Config.directional_shadow_quality = "medium"
+                    $script:Config.global_illumination_quality = "medium"
+                    $script:Config.motion_blur = "off"
+                    $script:Config.sharpening = "0.1"
+                } else {
+                    $script:Config.console = "series-x"
+                    $script:Config.upscaler_mode = "quality"
+                    $script:Config.directional_shadow_quality = "high"
+                    $script:Config.global_illumination_quality = "high"
+                    $script:Config.motion_blur = "off"
+                    $script:Config.sharpening = "0.1"
+                }
+                Save-Active
+            }
             "1" { $script:Config.console = Read-ChoiceFromList "Console Base" @("series-s", "series-x") $script:Config.console; Save-Active }
             "2" { $script:Config.resolution = Read-ChoiceFromList "Resolucao" @("1280x720", "1664x936", "1920x1080", "1920x1200", "2560x1440", "2560x1600", "3440x1440", "3840x2160", "3840x2400") $script:Config.resolution; Save-Active }
             "3" { $script:Config.upscaler = Read-ChoiceFromList "Upscaler" @("dlss", "fsr", "xess", "dittosr", "off") $script:Config.upscaler; Save-Active }
@@ -122,6 +212,18 @@ function Menu-Video {
                 $script:Config.hud_scale = Read-ChoiceFromList "Escala do Radar" @("50%", "75%", "100%", "125%", "150%") $script:Config.hud_scale
                 Save-Active
             }
+            "O" { $script:Config.tree_tessellation_enabled = Read-ChoiceFromList "Tessellation de Arvores" @("off", "default", "on") $script:Config.tree_tessellation_enabled; Save-Active }
+            "P" { $script:Config.perf_alerts = Read-ChoiceFromList "Perf Alerts (F11)" @("off", "auto", "always") $script:Config.perf_alerts; Save-Active }
+            "D" { $script:Config.draw_scale = Read-ChoiceFromList "Escala Draw Distance" @("75%", "85%", "100%", "115%", "125%") $script:Config.draw_scale; Save-Active }
+            "N" { $script:Config.upscaler_sharpener = Read-ChoiceFromList "Filtro de Nitidez" @("rcas", "cas", "nis", "off") $script:Config.upscaler_sharpener; Save-Active }
+            "E" {
+                $eff = Read-ChoiceFromList "Efeitos Visuais (estilo PengVIn)" @("Alternar Depth of Field", "Alternar Vinheta", "Alternar Bordas Escuras", "Alternar Distorcao de Calor (Heat Haze)") "Alternar Depth of Field"
+                if ($eff -eq "Alternar Depth of Field") { $script:Config.depth_of_field = Toggle-Bool $script:Config.depth_of_field }
+                elseif ($eff -eq "Alternar Vinheta") { $script:Config.vignette = Toggle-Bool $script:Config.vignette }
+                elseif ($eff -eq "Alternar Bordas Escuras") { $script:Config.dark_edges = Toggle-Bool $script:Config.dark_edges }
+                elseif ($eff -eq "Alternar Distorcao de Calor (Heat Haze)") { $script:Config.heat_haze = Toggle-Bool $script:Config.heat_haze }
+                Save-Active
+            }
             "0" { return }
         }
     }
@@ -139,6 +241,7 @@ function Menu-Memory {
         Write-Host "  6. DirectStorage Staging : $($script:Config.dstorage_staging_mb) MB (64-128 MB acelera NVMe)"
         Write-Host "  7. Memory Orphans        : $($script:Config.memory_orphans) (Libera buffers orfaos do host)"
         Write-Host "  8. Residency Priority    : $($script:Config.residency_priority) (Protege alvos de VRAM)"
+        Write-Host "  9. GPU Detile / Compact. : $($script:Config.gpu_detile) / $($script:Config.compact_textures) (Economia de VRAM)"
         Write-Host "  0. Voltar"
         $c = Read-Host "`nEscolha"
         switch ($c) {
@@ -150,6 +253,11 @@ function Menu-Memory {
             "6" { $script:Config.dstorage_staging_mb = Read-ChoiceFromList "DirectStorage Staging (MB)" @("auto", "32", "64", "128", "256") ([string]$script:Config.dstorage_staging_mb); Save-Active }
             "7" { $script:Config.memory_orphans = Toggle-Bool $script:Config.memory_orphans; Save-Active }
             "8" { $script:Config.residency_priority = Toggle-Bool $script:Config.residency_priority; Save-Active }
+            "9" {
+                $script:Config.gpu_detile = Toggle-Bool $script:Config.gpu_detile
+                $script:Config.compact_textures = $script:Config.gpu_detile
+                Save-Active
+            }
             "0" { return }
         }
     }
@@ -174,10 +282,22 @@ function Menu-Performance {
         Write-Host "  W. Wait Spin (us)        : $($script:Config.wait_spin_us) (0-200 us, reduz latencia de espera)"
         Write-Host "  R. Shadow Replace (NV)   : $($script:Config.nvidia_shadow_replace) (auto, o3, od, 0)"
         Write-Host "  A. Async Compute Queue   : $($script:Config.async_compute) (Melhora FPS na cidade)"
+        Write-Host "  I. DLSS INT8 (RTX 20/30) : $($script:Config.dlss_int8) (Aceleracao INT8)"
+        Write-Host "  D. Densidade Multidao    : $($script:Config.crowd_density) (Reduz carga de CPU/draws)"
+        Write-Host "  T. Densidade Trafego     : $($script:Config.traffic_density) (Reduz carga de CPU/draws)"
+        Write-Host "  L. Record Maior Primeiro : $($script:Config.thin_largest_first) (Multi-thread CPU)"
+        Write-Host "  C. Copy Slab Reuse (0.77): $($script:Config.copy_slab_reuse) (Slabs 4 MiB, economiza VRAM)"
+        Write-Host "  P. Send As Prepared      : $($script:Config.send_as_prepared) (Splitting adaptativo CPU)"
+        Write-Host "  F. Reflex 2 Frame Warp   : $($script:Config.frame_warp) (Alcance: $($script:Config.frame_warp_reach) deg)"
+        Write-Host "  K. RT Compact BLAS (NV)  : $($script:Config.rt_compact_prebuilt) (Economiza VRAM de Ray Tracing)"
+        Write-Host "  E. Anti-EcoQoS (Win11)   : $($script:Config.disable_ecoqos) (Evita estrangulamento de CPU)"
+        Write-Host "  S. Subrender Workers     : $($script:Config.subrender_workers) (Paralelismo de renderizacao)"
+        Write-Host "  G. Lighting Split (0.8.0): $($script:Config.lighting_split) (on, 3way, 4way, off)"
+        Write-Host "  X. Frame Catch-Up (0.8.0): $($script:Config.frame_catch_up) (Recupera ticks perdidos no FPS cap)"
         Write-Host "  0. Voltar"
         $c = Read-Host "`nEscolha"
         switch ($c.ToUpperInvariant()) {
-            "1" { $script:Config.frame_rate = [int](Read-ChoiceFromList "Limite de FPS" @("30", "40", "60") ([string]$script:Config.frame_rate)); Save-Active }
+            "1" { $script:Config.frame_rate = [int](Read-ChoiceFromList "Limite de FPS" @("30", "40", "60", "72", "90", "120") ([string]$script:Config.frame_rate)); Save-Active }
             "2" { $script:Config.frame_generation = Read-ChoiceFromList "Frame Generation" @("off", "2x", "3x", "4x") $script:Config.frame_generation; Save-Active }
             "3" { $script:Config.frame_generator = Read-ChoiceFromList "Gerador de Frames" @("fsr", "dlss", "xess", "mvfg", "ditto") $script:Config.frame_generator; Save-Active }
             "4" { $script:Config.reflex = Read-ChoiceFromList "NVIDIA Reflex" @("off", "on", "boost") $script:Config.reflex; Save-Active }
@@ -192,6 +312,18 @@ function Menu-Performance {
             "W" { $script:Config.wait_spin_us = Read-IntInRange "Wait Spin (us)" 0 200 ([int]$script:Config.wait_spin_us); Save-Active }
             "R" { $script:Config.nvidia_shadow_replace = Read-ChoiceFromList "NVIDIA Shadow Replace" @("auto", "o3", "od", "0") $script:Config.nvidia_shadow_replace; Save-Active }
             "A" { $script:Config.async_compute = Toggle-Bool $script:Config.async_compute; Save-Active }
+            "I" { $script:Config.dlss_int8 = Toggle-Bool $script:Config.dlss_int8; Save-Active }
+            "D" { $script:Config.crowd_density = Read-ChoiceFromList "Densidade de Multidao" @("default", "50%", "65%", "75%", "85%", "100%") $script:Config.crowd_density; Save-Active }
+            "T" { $script:Config.traffic_density = Read-ChoiceFromList "Densidade de Trafego" @("default", "50%", "65%", "75%", "85%", "100%") $script:Config.traffic_density; Save-Active }
+            "L" { $script:Config.thin_largest_first = Toggle-Bool $script:Config.thin_largest_first; Save-Active }
+            "C" { $script:Config.copy_slab_reuse = Toggle-Bool $script:Config.copy_slab_reuse; Save-Active }
+            "P" { $script:Config.send_as_prepared = Toggle-Bool $script:Config.send_as_prepared; Save-Active }
+            "F" { $script:Config.frame_warp = Toggle-Bool $script:Config.frame_warp; Save-Active }
+            "K" { $script:Config.rt_compact_prebuilt = Toggle-Bool $script:Config.rt_compact_prebuilt; Save-Active }
+            "E" { $script:Config.disable_ecoqos = Toggle-Bool $script:Config.disable_ecoqos; Save-Active }
+            "S" { $script:Config.subrender_workers = Read-ChoiceFromList "Subrender Workers" @("auto", "2", "4", "6", "8") ([string]$script:Config.subrender_workers); Save-Active }
+            "G" { $script:Config.lighting_split = Read-ChoiceFromList "Lighting Split (Paralelismo CPU/GPU)" @("on", "3way", "4way", "off") ([string]$script:Config.lighting_split); Save-Active }
+            "X" { $script:Config.frame_catch_up = Toggle-Bool $script:Config.frame_catch_up; Save-Active }
             "0" { return }
         }
     }
@@ -247,6 +379,8 @@ function Menu-Stability {
         Write-Host "  M. Warm Manifest (Boot Rapido)    : $($script:Config.warm_manifest)"
         Write-Host "  D. DSP Reverb CPU                 : $($script:Config.dsp_reverb) (off reduz stutter de som)"
         Write-Host "  W. Dynamic Weather Fix (Exp.)     : $($script:Config.weather_fix)"
+        Write-Host "  N. Rain Fix (Chuva v0.7.4+)       : $($script:Config.rain_fix)"
+        Write-Host "  A. Audio Cores (P-Cores)          : $($script:Config.audio_cores)"
         Write-Host "  P. Escala Overlay F9 (v0.7.0)     : $($script:Config.panel_scale)"
         Write-Host "  T. Tema Overlay F9/F10 (Aether)   : $($script:Config.overlay_theme)"
         Write-Host "  G. Parachute Guard (v0.7.0)       : $($script:Config.parachute_guard)"
@@ -269,6 +403,8 @@ function Menu-Stability {
             "M" { $script:Config.warm_manifest = Toggle-Bool $script:Config.warm_manifest; Save-Active }
             "D" { $script:Config.dsp_reverb = Toggle-Bool $script:Config.dsp_reverb; Save-Active }
             "W" { $script:Config.weather_fix = Toggle-Bool $script:Config.weather_fix; Save-Active }
+            "N" { $script:Config.rain_fix = Toggle-Bool $script:Config.rain_fix; Save-Active }
+            "A" { $script:Config.audio_cores = Read-ChoiceFromList "Cores de Audio" @("fast", "primary", "all") $script:Config.audio_cores; Save-Active }
             "P" { $script:Config.panel_scale = Read-ChoiceFromList "Escala do Overlay F9" @("75%", "85%", "100%", "125%") ([string]$script:Config.panel_scale); Save-Active }
             "T" { $script:Config.overlay_theme = Read-ChoiceFromList "Tema de Cores F9/F10" @("aether", "obsidian", "ember", "zinc", "ink") ([string]$script:Config.overlay_theme); Save-Active }
             "G" { $script:Config.parachute_guard = Toggle-Bool $script:Config.parachute_guard; Save-Active }
@@ -316,22 +452,141 @@ function Menu-Profiles {
     }
 }
 
+function Menu-ModsUnificados {
+    while ($true) {
+        Show-Header
+        Show-InfoBalloon -Title "COMO FUNCIONA ESTA TELA" -BorderColor "Magenta" -TextColor "Gray" -Lines @(
+            "Aqui voce ativa mods e utilitarios extras sem precisar mexer em pastas.",
+            "Digite o numero ou letra da opcao. Digite [?] para ver o que cada item faz."
+        )
+        Write-Host "  [RECURSOS & MODS IN-GAME UNIFICADOS]" -ForegroundColor Magenta
+        Write-Host "  1. AetherMandy (Mandy no lugar da Lucia) : $(Format-StatusBadge $script:Config.mandy_edition) (Tecla Traje: $($script:Config.mandy_outfit_key))"
+        Write-Host "  2. Tecla Traje AetherMandy               : $($script:Config.mandy_outfit_key)"
+        Write-Host "  3. AetherRadio / Spotify (vi_radio): $(Format-StatusBadge $script:Config.aether_radio) [$($script:Config.aether_radio_source)]"
+        Write-Host "  4. Fonte / Opcoes Spotify Radio  : Capa=$($script:Config.aether_radio_album_art) | Continuo=$($script:Config.aether_radio_continuous)"
+        Write-Host "  5. Volume da AetherRadio         : $($script:Config.aether_radio_volume)%"
+        Write-Host "  6. Abrir Pasta de Musicas (AetherRadio)"
+        $hcStatus = Get-AetherHotCofVIeStatus -RootDir $RootDir
+        $hcLabel = if ($hcStatus.IsInstalled) {
+            if ($hcStatus.IsEnabled) { "[LIGADO (VISE)]" } else { "[DESLIGADO (VISE)]" }
+        } elseif ($hcStatus.HasVise) {
+            "[PRONTO P/ INSTALAR]"
+        } else {
+            "[REQUER VISE]"
+        }
+        Write-Host "  N. Controles Nativos Mouse/KB    : $(Format-StatusBadge $script:Config.native_controls) (JF PC Native Controls - F2)"
+        Write-Host "  P. AetherMP / FasterMP (Online)  : $(Format-StatusBadge $script:Config.aether_mp) (Multiplayer - F8)"
+        Write-Host "  H. Homestead (Casas & Garagens)  : $(Format-StatusBadge $script:Config.homestead) (Pause -> Homestead ou Tecla H)"
+        Write-Host "  C. Hot CofVIe (Plugin VISE)      : $hcLabel"
+        Write-Host "  7. AetherWardrobe (Editor de Personagem) : $(Format-StatusBadge $script:Config.aether_wardrobe) (Auto-Backup: $(Format-StatusBadge $script:Config.aether_wardrobe_autobackup))"
+        Write-Host "  8. AetherSwap (Troca de Protagonista)    : $(Format-StatusBadge $script:Config.aether_swap) (Lucia->$($script:Config.aether_swap_lucia) | Jason->$($script:Config.aether_swap_jason))"
+        Write-Host "  9. Personagem no lugar da Lucia (Swap)   : $($script:Config.aether_swap_lucia)"
+        Write-Host "  J. Personagem no lugar do Jason (Swap)   : $($script:Config.aether_swap_jason)"
+        Write-Host "  B. Fazer Backup dos Saves Agora"
+        Write-Host "  L. Limpar Cache de Shaders / Pipeline"
+        Write-Host "  ?. O que cada item faz? (Guia Rapido)"
+        Write-Host "  0. Voltar"
+        $c = Read-Host "`nEscolha"
+        switch ($c.ToUpperInvariant()) {
+            "1" {
+                $script:Config.mandy_edition = Toggle-Bool $script:Config.mandy_edition
+                if ($script:Config.mandy_edition -and $script:Config.aether_swap) {
+                    $script:Config.aether_swap = $false
+                    Write-Host "AetherSwap desativado automaticamente (Mandy Edition tem prioridade)." -ForegroundColor Yellow
+                    Start-Sleep -Seconds 1
+                }
+                Save-Active
+            }
+            "2" { $script:Config.mandy_outfit_key = Read-ChoiceFromList "Tecla Traje AetherMandy" @("=", "F6", "F7", "F8") $script:Config.mandy_outfit_key; Save-Active }
+            "3" { $script:Config.aether_radio = Toggle-Bool $script:Config.aether_radio; Save-Active }
+            "4" {
+                $sub = Read-ChoiceFromList "Configurar Spotify Radio" @("Alterar Fonte (spotify/local)", "Alternar Capa do Album na Roda", "Alternar Playback Continuo", "Alternar Pausar Spotify ao Iniciar") "Alternar Capa do Album na Roda"
+                if ($sub -eq "Alterar Fonte (spotify/local)") {
+                    $script:Config.aether_radio_source = Read-ChoiceFromList "Fonte AetherRadio" @("spotify", "local") $script:Config.aether_radio_source
+                } elseif ($sub -eq "Alternar Capa do Album na Roda") {
+                    $script:Config.aether_radio_album_art = Toggle-Bool $script:Config.aether_radio_album_art
+                } elseif ($sub -eq "Alternar Playback Continuo") {
+                    $script:Config.aether_radio_continuous = Toggle-Bool $script:Config.aether_radio_continuous
+                } elseif ($sub -eq "Alternar Pausar Spotify ao Iniciar") {
+                    $script:Config.aether_radio_pause_on_start = Toggle-Bool $script:Config.aether_radio_pause_on_start
+                }
+                Save-Active
+            }
+            "5" { $script:Config.aether_radio_volume = Read-IntInRange "Volume AetherRadio (%)" 0 100 $script:Config.aether_radio_volume; Save-Active }
+            "6" { Open-AetherRadioMusicFolder -RootDir $RootDir }
+            "N" { $script:Config.native_controls = Toggle-Bool $script:Config.native_controls; Save-Active }
+            "P" { $script:Config.aether_mp = Toggle-Bool $script:Config.aether_mp; Save-Active }
+            "H" { $script:Config.homestead = Toggle-Bool $script:Config.homestead; Save-Active }
+            "C" {
+                Invoke-AetherHotCofVIeSetup -RootDir $RootDir
+                Read-Host "`nPressione Enter para continuar"
+            }
+            "7" { $script:Config.aether_wardrobe = Toggle-Bool $script:Config.aether_wardrobe; Save-Active }
+            "8" {
+                $script:Config.aether_swap = Toggle-Bool $script:Config.aether_swap
+                if ($script:Config.aether_swap -and $script:Config.mandy_edition) {
+                    $script:Config.mandy_edition = $false
+                    Write-Host "AetherMandy desativado automaticamente para usar AetherSwap." -ForegroundColor Yellow
+                    Start-Sleep -Seconds 1
+                }
+                Save-Active
+            }
+            "9" { $script:Config.aether_swap_lucia = Read-ChoiceFromList "Substituto da Lucia" @("Lucia", "Vicki", "Mandy", "Bae-Luxe", "Roxy", "Jason") $script:Config.aether_swap_lucia; Save-Active }
+            "J" { $script:Config.aether_swap_jason = Read-ChoiceFromList "Substituto do Jason" @("Jason", "Cal", "Boobie Ike", "Dre'Quan", "Raul", "Brian Heder", "Lucia") $script:Config.aether_swap_jason; Save-Active }
+            "B" {
+                $bkp = Backup-AetherSaves -RootDir $RootDir -GameDir $script:Hw.GameDir
+                if ($bkp) { Write-Host "Backup salvo em: $bkp" -ForegroundColor Green } else { Write-Host "Nenhuma pasta de save encontrada para backup." -ForegroundColor Yellow }
+                Read-Host "Pressione Enter para continuar"
+            }
+            "L" {
+                $cnt = Clear-AetherShaderCache -GameDir $script:Hw.GameDir
+                Write-Host "Cache limpo ($cnt diretorios verificados)." -ForegroundColor Green
+                Read-Host "Pressione Enter para continuar"
+            }
+            "?" {
+                Show-Header
+                Show-InfoBalloon -Title "GUIA RAPIDO: MODS & RECURSOS" -BorderColor "Cyan" -TextColor "White" -Lines @(
+                    "- AetherMandy: Joga a historia e mundo livre usando a Mandy no lugar da Lucia.",
+                    "- AetherRadio: Adiciona sua propria radio no carro (musicas locais, YouTube, etc).",
+                    "- AetherWardrobe: Abre o editor de corpo, rosto e roupas apertando F5 no jogo.",
+                    "- AetherSwap: Troca Lucia ou Jason por outros personagens da historia.",
+                    "- Homestead: Compre, venda e mobilie 13 casas e 20 garagens (Pause -> Homestead ou H).",
+                    "- Hot CofVIe: Mod +18 via VISE (requer VISE instalado em runtime\bin + Python/VS2022).",
+                    "- Backup de Saves: Salva uma copia de seguranca do seu progresso antes de testar mods.",
+                    "- Limpar Cache: Resolve travamentos visuais ou bugs apos atualizar placa/jogo."
+                )
+                Read-Host "`nPressione Enter para voltar"
+            }
+            "0" {
+                Sync-AetherModsState -Config $script:Config -RootDir $RootDir -GameBinDir $script:Hw.GameDir
+                return
+            }
+        }
+    }
+}
+
 # Loop Principal
 while ($true) {
     Show-Header
+    Show-InfoBalloon -Title "BEM-VINDO AO AETHERFORK UNIFIED" -BorderColor "DarkCyan" -TextColor "Gray" -Lines @(
+        "Primeira vez aqui? Aperte [1] para iniciar o jogo com o perfil recomendado.",
+        "Quer ajuda para entender cada opcao abaixo? Digite [?] e aperte Enter."
+    )
     Write-Host "  [ACOES PRINCIPAIS]" -ForegroundColor Green
-    Write-Host "  1. INICIAR JOGO com a configuracao atual"
+    Write-Host "  1. INICIAR JOGO com a configuracao atual" -ForegroundColor Green
     Write-Host "  2. Configurar Perfil Base, Resolucao & Upscaler"
     Write-Host "  3. Configurar Memoria, VRAM & Anti-Pop-in"
     Write-Host "  4. Configurar FPS, Frame Gen, Pacing & Threads"
     Write-Host "  5. Configurar Estabilidade, Protecoes & Logs"
     Write-Host "  C. Configurar Camera, Sensibilidade & 1a Pessoa"
-    Write-Host "  M. AetherMenu In-Game (F4 - Carros/Armas/Mods): $($script:Config.aether_menu)"
+    Write-Host "  M. AetherMenu In-Game (F4 - Carros/Armas/Mods): $(Format-StatusBadge $script:Config.aether_menu)"
+    Write-Host "  R. Recursos & Mods In-Game (AetherMandy, Radio, Wardrobe, Swap, Saves)"
     Write-Host "  6. Carregar / Salvar Perfis (Series S, Series X Safe, Hibrido, Custom)"
     Write-Host "  7. Corrigir NVIDIA Shader Heap para 2048 MiB (Anti-0x887A0005)"
     Write-Host "  8. Pre-compilar Pipelines (LARP_PRELOAD=1)"
     Write-Host "  9. Analisar Ultimo Log / Crash"
     Write-Host "  G. Alterar Pasta do Jogo (game_scarlett_master.exe)"
+    Write-Host "  ?. O que cada opcao faz? (Explicacao para iniciantes)"
     Write-Host "  Q. Sair"
     $opt = Read-Host "`nEscolha uma opcao"
 
@@ -346,6 +601,7 @@ while ($true) {
         "5" { Menu-Stability }
         "C" { Menu-Camera }
         "M" { $script:Config.aether_menu = Toggle-Bool $script:Config.aether_menu; Save-Active }
+        "R" { Menu-ModsUnificados }
         "6" { Menu-Profiles }
         "7" {
             if ($script:Hw.IsNvidia) {
@@ -376,6 +632,24 @@ while ($true) {
                 }
                 Start-Sleep -Seconds 1
             }
+        }
+        "?" {
+            Show-Header
+            Show-InfoBalloon -Title "GUIA PARA INICIANTES: O QUE CADA ITEM FAZ" -BorderColor "Cyan" -TextColor "White" -Lines @(
+                "[1] Iniciar Jogo: Abre o GTA VI usando as configuracoes atuais.",
+                "[2] Video/Resolucao: Ajusta qualidade da imagem, nitidez e DLSS/FSR.",
+                "[3] Memoria/VRAM: Evita que o mapa suma ou demore a carregar texturas.",
+                "[4] FPS/Frame Gen: Controla limite de quadros e geracao de quadros extras.",
+                "[5] Estabilidade: Protecoes contra travamentos e fechamento inesperado.",
+                "[M] AetherMenu (F4): Liga/desliga o menu de mods dentro do jogo (tecla F4).",
+                "[R] Mods & Radio: Ativa Mandy, Radio Customizada, Editor de Personagem e Saves.",
+                "[6] Perfis: Troca rapidamente entre configuracoes prontas para seu PC.",
+                "[7] Shader Heap: Corrige erro comum em placas NVIDIA (0x887A0005).",
+                "[8] Pre-compilar: Carrega shaders antes de jogar para reduzir engasgos.",
+                "[9] Analisar Crash: Mostra o motivo se o jogo fechou sozinho.",
+                "[G] Pasta do Jogo: Define onde esta o arquivo game_scarlett_master.exe."
+            )
+            Read-Host "`nPressione Enter para voltar ao menu"
         }
         "Q" { return }
     }

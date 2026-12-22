@@ -1,0 +1,153 @@
+"""The natives the plugin calls, with their permanent ids: writes plugin/core_native_ids.inl.
+
+The core calls natives by name; the host (plugin/host_vise.inl) calls VISE by the native's id (the game's own hash
+for it, which stays the same for the game build). This table gives each name the core calls its id, so the core keeps
+its names whatever a native table calls them.
+
+The natives come from the plugin's source: Call("NAME") / CallV("NAME"), the constants it calls natives by
+(constexpr const char* kX = "NAME"), and (1.3.3, the release check's lost wetness ids) any function that passes a name
+parameter on to Call (FfxRead(const char* native, ...) { Call(native, ...) }, and a wrapper of such a wrapper): each
+Wrapper("NAME") it is called with; "NEW|OLD" lists the names one native has had. Their ids come from VISE's native
+map (<VISE>\\profiles\\natives.1.0.2.1.json: "NAMESPACE::NAME" and its hash), from the ids already in
+core_native_ids.inl (an id never changes), or from the name itself for _0x<id> names.
+
+Usage:
+  python -I tools/native_ids.py <VISE natives.1.0.2.1.json> [<another>...]   (writes core_native_ids.inl)
+  python -I tools/native_ids.py --check            (does every native the plugin calls have its id)
+"""
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PLUGIN = os.path.join(ROOT, "plugin")
+OUT = os.path.join(PLUGIN, "core_native_ids.inl")
+CALL = re.compile(r'\bCallV?\("([A-Z_0-9x|]+)"')
+CONST = re.compile(r'constexpr const char\* k\w+ = "(_?[A-Z0-9][A-Z_0-9x|]{3,})"')
+# a function definition's head (its name and parameters) and a call that passes an identifier on as the native's name
+FUNC = re.compile(r'^[A-Za-z][^;\n=]*?\b(\w+)\(([^()]*)\)\s*(?:const\s*)?\{', re.M)
+NAME_PARAM = re.compile(r'(?:const\s+char\s*\*|const\s+std::string\s*&|std::string)\s*(\w+)\s*(?:,|$)')
+ROW = re.compile(r'\{"([^"]+)", 0x([0-9A-F]{16})ull\}')
+
+
+def sources():
+    out = []
+    for d, _sub, files in os.walk(PLUGIN):
+        for n in files:
+            if n.endswith((".inl", ".cpp", ".h")) and n != os.path.basename(OUT):
+                with open(os.path.join(d, n), encoding="utf-8", errors="replace") as f:
+                    out.append(f.read())
+    return out
+
+
+def wrappers(texts, callers=("Call", "CallV")):
+    """The functions that pass a name parameter on to one of `callers` (and to those, in turn)."""
+    found = set()
+    while True:
+        new = set()
+        fwd = re.compile(r'\b(?:%s)\(([a-z_]\w*)\s*,' % "|".join(sorted(set(callers) | found)))
+        for text in texts:
+            heads = list(FUNC.finditer(text))
+            for m in fwd.finditer(text):
+                head = next((h for h in reversed(heads) if h.start() < m.start()), None)
+                if head and m.group(1) in NAME_PARAM.findall(head.group(2)) and head.group(1) not in found:
+                    new.add(head.group(1))
+        if not new - found:
+            return sorted(found)
+        found |= new
+
+
+def natives_called():
+    """Each native the plugin calls, as the tuple of the names it has had."""
+    texts = sources()
+    found = set()
+    wrapped = wrappers(texts)
+    via = re.compile(r'\b(?:%s)\("([A-Z_0-9x|]+)"' % "|".join(wrapped)) if wrapped else None
+    for text in texts:
+        found |= set(CALL.findall(text)) | set(CONST.findall(text))
+        if via:
+            found |= set(via.findall(text))
+    return sorted(tuple(f.split("|")) for f in found)
+
+
+def table_ids(path):
+    """name -> id of every native in a VISE native map (the name without its NAMESPACE::)."""
+    import json
+    with open(path, encoding="utf-8") as f:
+        doc = json.load(f)
+    out = {}
+    for e in doc.get("natives", []):
+        name = e.get("name", "").split("::")[-1]
+        if name:
+            out.setdefault(name, int(e["hash"], 16))
+    return out
+
+
+def current_ids():
+    """name -> id already in core_native_ids.inl."""
+    if not os.path.isfile(OUT):
+        return {}
+    return {m.group(1): int(m.group(2), 16) for m in ROW.finditer(open(OUT, encoding="utf-8").read())}
+
+
+def rows(tables):
+    """(name, id) for every name of every native the plugin calls; the natives with no id found."""
+    ids = {}
+    for t in tables:
+        for name, i in table_ids(t).items():
+            ids.setdefault(name, i)
+    for name, i in current_ids().items():
+        ids.setdefault(name, i)
+    out, lost = [], []
+    for names in natives_called():
+        i = next((ids[n] for n in names if n in ids), None)
+        if i is None:
+            i = next((int(n[3:], 16) for n in names if re.fullmatch(r"_0x[0-9A-Fa-f]{16}", n)), None)
+        if i is None:
+            lost.append("|".join(names))
+            continue
+        out += [(n, i) for n in names]
+    return sorted(set(out)), lost
+
+
+def write(pairs):
+    with open(OUT, "w", encoding="utf-8", newline="\n") as f:
+        f.write("// Part of hotcofvie_core.cpp. GENERATED by tools/native_ids.py from the plugin's source and VISE's native\n"
+                "// map: do not edit. Every native the plugin calls, by each name it has had, and its permanent id (the game's\n"
+                "// own hash for it, build 1794606036): the host calls VISE by this id.\n\n"
+                "struct NativeIdRow {\n    const char* name;\n    std::uint64_t id;\n};\n\n"
+                "constexpr NativeIdRow kNativeIds[] = {\n")
+        for name, i in pairs:
+            f.write('    {"%s", 0x%016Xull},\n' % (name, i))
+        f.write("};\n")
+
+
+def main():
+    args = sys.argv[1:]
+    if args == ["--check"]:
+        have = set()
+        if os.path.isfile(OUT):
+            have = {m.group(1) for m in ROW.finditer(open(OUT, encoding="utf-8").read())}
+        want = {n for names in natives_called() for n in names}
+        missing = sorted(want - have)
+        if missing:
+            print("native_ids: %d name(s) the plugin calls are not in %s: %s (run tools/native_ids.py <VISE natives.1.0.2.1.json>)"
+                  % (len(missing), os.path.relpath(OUT, ROOT), ", ".join(missing[:8])))
+            return 1
+        print("native_ids: all %d native names have their id (the wrappers that pass a name on: %s)"
+              % (len(want), ", ".join(wrappers(sources())) or "none"))
+        return 0
+    if not args:
+        print(__doc__)
+        return 2
+    pairs, lost = rows(args)
+    if lost:
+        print("native_ids: no id found for %s: give a native table that has them" % ", ".join(lost))
+        return 1
+    write(pairs)
+    print("native_ids: %d names of %d natives -> %s" % (len(pairs), len({i for _n, i in pairs}), os.path.relpath(OUT, ROOT)))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
