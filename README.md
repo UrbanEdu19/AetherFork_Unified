@@ -1,14 +1,14 @@
-# ⚡ GTA VI — AetherFork Unified (VODKA v0.8.1)
+# ⚡ GTA VI — AetherFork Unified (Motor v0.9.0)
 
-> **Plug & Play, mais FPS na cidade, visual unificado Obsidian & Âmbar e um arsenal completo de mods in-game.**  
-> Baixe, aponte a pasta do jogo e caia direto em Leonida com **DLSS / FSR 3.1 / XeSS 3**, proteção anti-crash (`0x887A0005`), perfis prontos (de **Laptop 6 GB** a **RTX 3080 / Series X**) e tudo traduzido em **PT-BR**.
+> **Plug & Play, mais fluidez na cidade, visual unificado Obsidian & Cyan Elétrico e um arsenal completo de mods in-game.**  
+> Baixe, aponte a pasta do jogo e caia direto em Leonida com **DLSS / FSR 3.1 / XeSS 3**, **Filtro Anisotrópico 16x**, **Reflexos Completos**, **Estabilizador de Quadros**, **Filtro de Cor**, proteção anti-crash (`0x887A0005`), perfis prontos (de **Laptop 6 GB** a **RTX 3080 / Series X**) e tudo **100% em PT-BR**.
 
 ---
 
 ## 🔥 Por que baixar o AetherFork Unified?
 
-- **🚀 Motor VODKA v0.8.1 turbinado:** Paralelismo de CPU, fim do EcoQoS no Windows, frame pacing refinado, **Mouse Raw Thread (1:1)**, carregamento rápido e **proteção anti-crash automática** antes mesmo do jogo abrir.
-- **🎨 Visual 100% Padronizado:** Tanto o **AetherMenu (`F4`)** quanto o **Overlay e Ajustes Ao Vivo (`F9`/`F10`)** agora compartilham a mesma identidade **Aether Obsidian & Âmbar**, limpos e em **PT-BR**.
+- **🚀 Motor AetherFork v0.9.0 turbinado:** Novo **Estabilizador de Quadros (Frame Pacing)**, **Filtro Anisotrópico 16x**, **Reflexos Completos** em água e vidro, **Nitidez de Texturas**, **Filtro de Cor**, paralelismo de CPU, fim do EcoQoS no Windows, **Mouse Raw Thread (1:1)** e **proteção anti-crash automática**.
+- **🎨 Visual & Marca 100% Padronizados:** Tanto o **AetherMenu (`F4`)** quanto o **Overlay e Ajustes Ao Vivo (`F9`/`F10`)** compartilham a identidade **Aether Obsidian & Electric Cyan**, logo geométrica **AetherFork**, opções em **ordem alfabética** e **100% em PT-BR**.
 - **⚡ Perfis em 1 Clique:** Escolha entre **RTX 3080 10 GB**, **Series S Fluido**, **Series X Safe**, **Híbrido** ou **Laptop 6 GB VRAM** direto no `AetherFork.cmd`.
 
 ---

@@ -353,7 +353,7 @@ function Start-AetherGame {
     }
     if ($Config.overlay_theme) {
         if ($Config.overlay_theme -eq "aether") {
-            $env:LARP_OVERLAY_THEME = "aether;accent=#f59e0b;bg=#070709;bg-elevated=#0e0e13;surface=#16161d;surface-hover=#22222c;border=#262630;ok=#34d399;warn=#fbbf24"
+            $env:LARP_OVERLAY_THEME = "aether;accent=#22d3ee;bg=#0a0f1a;bg-elevated=#0f172a;surface=#162033;surface-hover=#1e293b;border=#2a3a52;ok=#34d399;warn=#fbbf24"
         } else {
             $env:LARP_OVERLAY_THEME = [string]$Config.overlay_theme
         }
