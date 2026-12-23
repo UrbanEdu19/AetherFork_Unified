@@ -235,7 +235,8 @@ function Sync-AetherSettingsIni {
         "[untested]",
         "directional_shadow_quality = $($Config.directional_shadow_quality)",
         "global_illumination_quality = $($Config.global_illumination_quality)",
-        "tree_tessellation_enabled = $($Config.tree_tessellation_enabled)"
+        "tree_tessellation_enabled = $($Config.tree_tessellation_enabled)",
+        "rt_directional_shadows = high"
     )
     Set-Content -LiteralPath $iniPath -Value ($lines -join "`r`n") -Encoding UTF8
     return $iniPath
