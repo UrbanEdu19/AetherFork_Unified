@@ -238,7 +238,7 @@ function Sync-AetherSettingsIni {
         "tree_tessellation_enabled = $($Config.tree_tessellation_enabled)",
         "directional_screen_space_shadow_quality = 0",
         "shadow_alpha_shadow_quality = ultra",
-        "world_height_shadow_quality = 1",
+        "world_height_shadow_quality = 0",
         "rt_directional_shadows = high",
         "rt_local_shadows = high"
     )
