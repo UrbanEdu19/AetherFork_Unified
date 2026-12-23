@@ -199,6 +199,27 @@ function Sync-AetherSettingsIni {
         $upscalerModeIni = "balanced"
     }
 
+    # Preserva quaisquer overrides customizados da secao [untested] ja salvos pelo menu F10
+    $preservedUntested = @()
+    if (Test-Path -LiteralPath $iniPath) {
+        $inUntested = $false
+        foreach ($existingLine in (Get-Content -LiteralPath $iniPath -ErrorAction SilentlyContinue)) {
+            $trim = $existingLine.Trim()
+            if ($trim -match "^\[untested\]$") {
+                $inUntested = $true
+                continue
+            }
+            if ($inUntested -and ($trim -match "^\[")) {
+                $inUntested = $false
+            }
+            if ($inUntested -and $trim -and ($trim -notmatch "^[;#]")) {
+                if ($trim -notmatch "^(directional_shadow_quality|global_illumination_quality|tree_tessellation_enabled)\s*=") {
+                    $preservedUntested += $trim
+                }
+            }
+        }
+    }
+
     $lines = @(
         "; Gerado automaticamente pelo AetherFork Unified (config_manager.ps1)",
         "[picture]",
@@ -237,6 +258,9 @@ function Sync-AetherSettingsIni {
         "global_illumination_quality = $($Config.global_illumination_quality)",
         "tree_tessellation_enabled = $($Config.tree_tessellation_enabled)"
     )
+    if ($preservedUntested.Count -gt 0) {
+        $lines += $preservedUntested
+    }
     Set-Content -LiteralPath $iniPath -Value ($lines -join "`r`n") -Encoding UTF8
     return $iniPath
 }
