@@ -1,5 +1,7 @@
 # Dados locais, caches, backups e logs de execucao
 backups/
+launcher/bin/
+launcher/obj/
 docs/DIARIO_MODIFICACOES.md
 runtime/cache/
 runtime/data/

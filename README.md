@@ -1,13 +1,14 @@
-# ⚡ GTA VI — AetherFork Unified (Motor v0.9.0)
+# ⚡ GTA VI — AetherFork Unified (Motor v0.9.2)
 
-> **Plug & Play, mais fluidez na cidade, visual unificado Obsidian & Cyan Elétrico e um arsenal completo de mods in-game.**  
-> Baixe, aponte a pasta do jogo e caia direto em Leonida com **DLSS / FSR 3.1 / XeSS 3**, **Filtro Anisotrópico 16x**, **Reflexos Completos**, **Estabilizador de Quadros**, **Filtro de Cor**, proteção anti-crash (`0x887A0005`), perfis prontos (de **Laptop 6 GB** a **RTX 3080 / Series X**) e tudo **100% em PT-BR**.
+> **Plug & Play, novo Launcher `.exe` estilo Leonida, mais fluidez na cidade, visual unificado Obsidian & Cyan Elétrico e um arsenal completo de mods in-game.**  
+> Baixe, abra o **`AetherFork.exe`**, aponte a pasta do jogo e caia direto em Leonida com **DLSS / FSR 3.1 / XeSS 3**, **Filtro Anisotrópico 16x**, **Reflexos Completos / Raw**, **Estabilizador de Quadros**, **Filtro de Cor**, suporte **DualSense no `F10`**, proteção anti-crash (`0x887A0005`), perfis prontos e tudo **100% em PT-BR**.
 
 ---
 
 ## 🔥 Por que baixar o AetherFork Unified?
 
-- **🚀 Motor AetherFork v0.9.0 turbinado:** Novo **Estabilizador de Quadros (Frame Pacing)**, **Filtro Anisotrópico 16x**, **Reflexos Completos** em água e vidro, **Nitidez de Texturas**, **Filtro de Cor**, paralelismo de CPU, fim do EcoQoS no Windows, **Mouse Raw Thread (1:1)** e **proteção anti-crash automática**.
+- **🖥️ Novo Launcher GUI (`AetherFork.exe`):** Interface moderna em estilo GTA VI (Leonida Neon + Obsidian & Cyan) para trocar perfis, ajustar vídeo, memória, ativar mods, instalar SDKs e analisar logs com 1 clique — mantendo o `AetherFork.cmd` como modo avançado opcional.
+- **🚀 Motor AetherFork v0.9.2 turbinado:** **Estabilizador de Quadros (Frame Pacing)**, **Filtro Anisotrópico 16x**, **Reflexos Completos & Raw**, **Nitidez de Texturas**, **Filtro de Cor**, **abas Controle & DualSense no `F10`**, paralelismo de CPU, fim do EcoQoS no Windows, **Mouse Raw Thread (1:1)** e **proteção anti-crash automática**.
 - **🎨 Visual & Marca 100% Padronizados:** Tanto o **AetherMenu (`F4`)** quanto o **Overlay e Ajustes Ao Vivo (`F9`/`F10`)** compartilham a identidade **Aether Obsidian & Electric Cyan**, logo geométrica **AetherFork**, opções em **ordem alfabética** e **100% em PT-BR**.
 - **⚡ Perfis em 1 Clique:** Escolha entre **RTX 3080 10 GB**, **Series S Fluido**, **Series X Safe**, **Híbrido** ou **Laptop 6 GB VRAM** direto no `AetherFork.cmd`.
 
@@ -41,10 +42,9 @@ Ative ou desative qualquer mod sem mexer em pastas pelo menu **`R`** (ou **`M`**
    ```powershell
    powershell -ExecutionPolicy Bypass -File .\scripts\setup-sdks.ps1
    ```
-3. **Abra o `AetherFork.cmd`**:
-   - Aperte **`G`** e cole a pasta do `game_scarlett_master.exe`.
-   - *(NVIDIA)* Aperte **`7`** uma vez para aplicar o **Shader Heap 2048 MiB**.
-   - Aperte **`6`** para escolher seu perfil e **`1`** para **INICIAR JOGO**!
+3. **Abra o `AetherFork.exe`** *(ou `AetherFork.cmd` para modo CLI)*:
+   - Na aba **Sistema & SDKs**, selecione a pasta do `game_scarlett_master.exe` e clique em **Corrigir NVIDIA Shader Heap** (1ª vez em GPUs NVIDIA).
+   - Na aba **Início & Perfis**, escolha seu perfil e clique em **▶ INICIAR JOGO**!
 
 ---
 
