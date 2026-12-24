@@ -104,6 +104,27 @@ public class LauncherConfig
     [JsonPropertyName("overlay_theme")]
     public string OverlayTheme { get; set; } = "aether";
 
+    [JsonPropertyName("perf_overlay")]
+    public string PerfOverlay { get; set; } = "off";
+
+    [JsonPropertyName("crowd_density")]
+    public string CrowdDensity { get; set; } = "75%";
+
+    [JsonPropertyName("traffic_density")]
+    public string TrafficDensity { get; set; } = "75%";
+
+    [JsonPropertyName("async_compute")]
+    public bool AsyncCompute { get; set; } = false;
+
+    [JsonPropertyName("pipeline_wait_ms")]
+    public int PipelineWaitMs { get; set; } = 0;
+
+    [JsonPropertyName("mouse_raw_thread")]
+    public bool MouseRawThread { get; set; } = true;
+
+    [JsonPropertyName("disable_ecoqos")]
+    public bool DisableEcoQos { get; set; } = true;
+
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? ExtraFields { get; set; }
 

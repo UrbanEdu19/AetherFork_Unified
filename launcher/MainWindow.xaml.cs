@@ -25,6 +25,8 @@ public partial class MainWindow : Window
     private readonly string _activeConfigPath;
     private LauncherConfig _config = new();
     private bool _isLoadingUi = true;
+    private FileSystemWatcher? _configWatcher;
+    private DateTime _lastSelfWriteUtc = DateTime.MinValue;
 
     public MainWindow()
     {
@@ -34,6 +36,33 @@ public partial class MainWindow : Window
 
         PopulateCombos();
         LoadAll();
+        StartConfigWatcher();
+    }
+
+    private void StartConfigWatcher()
+    {
+        try
+        {
+            _configWatcher = new FileSystemWatcher(_rootDir, "active_config.json")
+            {
+                NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.Size | NotifyFilters.FileName
+            };
+            _configWatcher.Changed += OnExternalConfigChanged;
+            _configWatcher.Created += OnExternalConfigChanged;
+            _configWatcher.EnableRaisingEvents = true;
+        }
+        catch { }
+    }
+
+    private void OnExternalConfigChanged(object sender, FileSystemEventArgs e)
+    {
+        if ((DateTime.UtcNow - _lastSelfWriteUtc).TotalMilliseconds < 600) return;
+        System.Threading.Thread.Sleep(150);
+        Dispatcher.Invoke(() =>
+        {
+            LoadAll();
+            TxtStatusBar.Text = "Alteração externa detectada (AetherFork.cmd) — interface atualizada!";
+        });
     }
 
     private static string ResolveRootDir()
@@ -60,6 +89,8 @@ public partial class MainWindow : Window
         CmbRayReconstruction.ItemsSource = new[] { "off", "on" };
         CmbFrameGeneration.ItemsSource = new[] { "off", "on" };
         CmbFrameRate.ItemsSource = new[] { 30, 40, 60, 90, 120, 0 };
+        CmbPerfOverlay.ItemsSource = new[] { "off", "simple", "full" };
+        CmbCrowdDensity.ItemsSource = new[] { "default", "50%", "75%", "100%" };
         CmbTextureDetail.ItemsSource = new[] { "full", "1 level down", "2 levels down" };
         CmbReflex.ItemsSource = new[] { "on", "boost", "off" };
     }
@@ -78,6 +109,8 @@ public partial class MainWindow : Window
         CmbRayReconstruction.SelectedItem = _config.RayReconstruction;
         CmbFrameGeneration.SelectedItem = _config.FrameGeneration;
         CmbFrameRate.SelectedItem = _config.FrameRate;
+        CmbPerfOverlay.SelectedItem = _config.PerfOverlay;
+        CmbCrowdDensity.SelectedItem = _config.CrowdDensity;
         CmbTextureDetail.SelectedItem = _config.TextureDetail;
         CmbReflex.SelectedItem = _config.Reflex;
 
@@ -89,6 +122,9 @@ public partial class MainWindow : Window
         ChkBorderless.IsChecked = _config.Borderless;
         ChkHdr.IsChecked = _config.Hdr;
         ChkFirstPerson.IsChecked = _config.FirstPerson;
+        ChkAsyncCompute.IsChecked = _config.AsyncCompute;
+        ChkMouseRawThread.IsChecked = _config.MouseRawThread;
+        ChkDisableEcoQos.IsChecked = _config.DisableEcoQos;
 
         ChkAetherMenu.IsChecked = _config.AetherMenu;
         ChkHomestead.IsChecked = _config.Homestead;
@@ -154,7 +190,6 @@ public partial class MainWindow : Window
         TxtGameStatus.Text = hasGame ? "Pronto para jogar" : "Pasta do jogo não configurada";
         TxtGameStatus.Foreground = (System.Windows.Media.Brush)FindResource(hasGame ? "BrushGreen" : "BrushPink");
 
-        // Consulta hardware_probe.ps1 de forma assincrona leve
         _ = System.Threading.Tasks.Task.Run(() =>
         {
             var script = $". '{Path.Combine(_rootDir, "core", "hardware_probe.ps1")}'; " +
@@ -186,6 +221,12 @@ public partial class MainWindow : Window
         if (CmbRayReconstruction.SelectedItem is string rr) _config.RayReconstruction = rr;
         if (CmbFrameGeneration.SelectedItem is string fg) _config.FrameGeneration = fg;
         if (CmbFrameRate.SelectedItem is int fps) _config.FrameRate = fps;
+        if (CmbPerfOverlay.SelectedItem is string po) _config.PerfOverlay = po;
+        if (CmbCrowdDensity.SelectedItem is string cd)
+        {
+            _config.CrowdDensity = cd;
+            _config.TrafficDensity = cd;
+        }
         if (CmbTextureDetail.SelectedItem is string td) _config.TextureDetail = td;
         if (CmbReflex.SelectedItem is string rf) _config.Reflex = rf;
 
@@ -197,6 +238,9 @@ public partial class MainWindow : Window
         _config.Borderless = ChkBorderless.IsChecked == true;
         _config.Hdr = ChkHdr.IsChecked == true;
         _config.FirstPerson = ChkFirstPerson.IsChecked == true;
+        _config.AsyncCompute = ChkAsyncCompute.IsChecked == true;
+        _config.MouseRawThread = ChkMouseRawThread.IsChecked == true;
+        _config.DisableEcoQos = ChkDisableEcoQos.IsChecked == true;
 
         _config.AetherMenu = ChkAetherMenu.IsChecked == true;
         _config.Homestead = ChkHomestead.IsChecked == true;
@@ -212,6 +256,7 @@ public partial class MainWindow : Window
         _config.NativeControls = ChkNativeControls.IsChecked == true;
         _config.AetherMp = ChkAetherMp.IsChecked == true;
 
+        _lastSelfWriteUtc = DateTime.UtcNow;
         _config.Save(_activeConfigPath);
         RefreshSummary();
         TxtStatusBar.Text = "Configuração salva em active_config.json.";
@@ -228,9 +273,15 @@ public partial class MainWindow : Window
         PageLogs.Visibility = NavLogs.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
     }
 
+    private void BtnMinimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+    private void BtnMaximize_Click(object sender, RoutedEventArgs e) =>
+        WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+    private void BtnClose_Click(object sender, RoutedEventArgs e) => Close();
+
     private void BtnApplyProfile_Click(object sender, RoutedEventArgs e)
     {
         if (CmbProfiles.SelectedItem is not ProfileItem item) return;
+        _lastSelfWriteUtc = DateTime.UtcNow;
         File.Copy(item.FilePath, _activeConfigPath, true);
         LoadAll();
         TxtStatusBar.Text = $"Perfil '{item.Name}' carregado com sucesso.";
