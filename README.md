@@ -27,6 +27,7 @@ Ative ou desative qualquer mod sem mexer em pastas pelo menu **`R`** (ou **`M`**
 | **AetherWardrobe** | Editor de corpo, rosto e guarda-roupa com auto-backup de save | **`F5`** |
 | **AetherMandy & AetherSwap** | Jogue com a **Mandy** ou troque Lucia/Jason por outros personagens | **`=`** *(Traje)* / **`F5`** |
 | **AetherMP & Native Controls** | Modo multiplayer experimental e controles nativos de PC | **`F8`** *(MP)* / **`F2`** *(Controles)* |
+| **Runtime VISE + Mods Luau** | **Assalto ao Banco**, **Patrulha de Leonida**, **Carros Voadores**, **Lojas Expandidas**, **Câmera de Garagem**, **Socorro Médico** e **Barras FruitBridge** | **`Insert`** *(ou `RB + D-Pad Esq`)* |
 | **Hot CofVIe** | Suporte pronto para instalação automatizada via VISE no menu `R` | Menu **`R` -> `C`** |
 | **Overlay & Câmera** | Painel de FPS/VRAM, ajustes gráficos em tempo real e 1ª pessoa | **`F9`** / **`F10`** / **`F7`** |
 

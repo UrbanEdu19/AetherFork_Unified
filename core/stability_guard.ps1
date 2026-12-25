@@ -162,6 +162,9 @@ function Start-AetherGame {
         $env:LARP_MFG_UNLOCKER = $mfgDll
     }
     $dlssInt8Dir = Join-Path $binDir "dlss-int8"
+    if ($Config.dlss_keep_sr) {
+        $env:LARP_DLSS_KEEP_SR = "1"
+    }
     if ($Config.dlss_int8 -and (Test-Path -LiteralPath $dlssInt8Dir)) {
         $env:LARP_DLSS_INT8 = "1"
         $env:LARP_DLSS_INT8_DIR = $dlssInt8Dir
@@ -429,10 +432,17 @@ function Start-AetherGame {
     $caosOff = Join-Path $binDir "mods\AetherCaos.asi.disabled"
     $plusOn = Join-Path $binDir "mods\AetherPlus.asi"
     $plusOff = Join-Path $binDir "mods\AetherPlus.asi.disabled"
-    if ($Config.aether_menu -and (-not $PreloadOnly)) {
+    if (($Config.aether_menu -or $Config.vise_enabled) -and (-not $PreloadOnly)) {
         if ((Test-Path -LiteralPath $xinputOff) -and (-not (Test-Path -LiteralPath $xinputOn))) {
             Move-Item -LiteralPath $xinputOff -Destination $xinputOn -Force
         }
+    } else {
+        if (Test-Path -LiteralPath $xinputOn) {
+            Move-Item -LiteralPath $xinputOn -Destination $xinputOff -Force
+        }
+    }
+
+    if ($Config.aether_menu -and (-not $PreloadOnly)) {
         if ((Test-Path -LiteralPath $asiOff) -and (-not (Test-Path -LiteralPath $asiOn))) {
             Move-Item -LiteralPath $asiOff -Destination $asiOn -Force
         }
@@ -443,9 +453,6 @@ function Start-AetherGame {
             Move-Item -LiteralPath $plusOff -Destination $plusOn -Force
         }
     } else {
-        if (Test-Path -LiteralPath $xinputOn) {
-            Move-Item -LiteralPath $xinputOn -Destination $xinputOff -Force
-        }
         if (Test-Path -LiteralPath $asiOn) {
             Move-Item -LiteralPath $asiOn -Destination $asiOff -Force
         }

@@ -125,6 +125,33 @@ public class LauncherConfig
     [JsonPropertyName("disable_ecoqos")]
     public bool DisableEcoQos { get; set; } = true;
 
+    [JsonPropertyName("dlss_keep_sr")]
+    public bool DlssKeepSr { get; set; } = false;
+
+    [JsonPropertyName("vise_enabled")]
+    public bool ViseEnabled { get; set; } = false;
+
+    [JsonPropertyName("mod_bank_heist")]
+    public bool ModBankHeist { get; set; } = false;
+
+    [JsonPropertyName("mod_leonida_patrol")]
+    public bool ModLeonidaPatrol { get; set; } = false;
+
+    [JsonPropertyName("mod_flying_cars")]
+    public bool ModFlyingCars { get; set; } = false;
+
+    [JsonPropertyName("mod_extended_shops")]
+    public bool ModExtendedShops { get; set; } = false;
+
+    [JsonPropertyName("mod_garage_lens")]
+    public bool ModGarageLens { get; set; } = false;
+
+    [JsonPropertyName("mod_help_me")]
+    public bool ModHelpMe { get; set; } = false;
+
+    [JsonPropertyName("mod_fruitbridge")]
+    public bool ModFruitbridge { get; set; } = false;
+
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? ExtraFields { get; set; }
 

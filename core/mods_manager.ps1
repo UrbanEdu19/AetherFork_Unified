@@ -186,6 +186,43 @@ function Sync-AetherModsState {
                     Move-Item -LiteralPath $hsOn -Destination $hsOff -Force
                 }
             }
+
+            # Gerencia VISE xinput1_4.dll e mods .luau da comunidade em runtime\bin\scripts\
+            $binDir = Split-Path -Parent $gameModsDir
+            $xinputMain = Join-Path $binDir "xinput1_4.dll"
+            $xinputVise = Join-Path $binDir "xinput1_4.dll.vise"
+            $xinputVh   = Join-Path $binDir "xinput1_4.dll.vicehook"
+            if ($Config.vise_enabled -and (Test-Path -LiteralPath $xinputVise)) {
+                Copy-Item -LiteralPath $xinputVise -Destination $xinputMain -Force
+            } elseif ((-not $Config.vise_enabled) -and (Test-Path -LiteralPath $xinputVh)) {
+                Copy-Item -LiteralPath $xinputVh -Destination $xinputMain -Force
+            }
+
+            $scriptsDir = Join-Path $binDir "scripts"
+            if (Test-Path -LiteralPath $scriptsDir) {
+                $luauMap = @{
+                    "bhm.luau"                      = [bool]$Config.mod_bank_heist
+                    "leonida_patrol.luau"           = [bool]$Config.mod_leonida_patrol
+                    "FlyingCars.luau"               = [bool]$Config.mod_flying_cars
+                    "ExtendedShops_pause_icon.luau" = [bool]$Config.mod_extended_shops
+                    "GarageLens.luau"               = [bool]$Config.mod_garage_lens
+                    "helpme.luau"                   = [bool]$Config.mod_help_me
+                    "fruitbridge_bars.luau"         = [bool]$Config.mod_fruitbridge
+                }
+                foreach ($kv in $luauMap.GetEnumerator()) {
+                    $onPath  = Join-Path $scriptsDir $kv.Key
+                    $offPath = Join-Path $scriptsDir "$($kv.Key).disabled"
+                    if ($kv.Value -and $Config.vise_enabled) {
+                        if ((Test-Path -LiteralPath $offPath) -and (-not (Test-Path -LiteralPath $onPath))) {
+                            Move-Item -LiteralPath $offPath -Destination $onPath -Force
+                        }
+                    } else {
+                        if (Test-Path -LiteralPath $onPath) {
+                            Move-Item -LiteralPath $onPath -Destination $offPath -Force
+                        }
+                    }
+                }
+            }
         }
     }
 }

@@ -78,6 +78,15 @@ function Set-AetherConfigDefaults {
         native_controls             = $false
         aether_mp                   = $false
         homestead                   = $true
+        vise_enabled                = $false
+        mod_bank_heist              = $false
+        mod_leonida_patrol          = $false
+        mod_flying_cars             = $false
+        mod_extended_shops          = $false
+        mod_garage_lens             = $false
+        mod_help_me                 = $false
+        mod_fruitbridge             = $false
+        dlss_keep_sr                = $false
         aether_wardrobe             = $false
         aether_wardrobe_autobackup  = $true
         aether_swap                 = $false

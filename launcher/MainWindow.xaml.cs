@@ -125,6 +125,7 @@ public partial class MainWindow : Window
         ChkAsyncCompute.IsChecked = _config.AsyncCompute;
         ChkMouseRawThread.IsChecked = _config.MouseRawThread;
         ChkDisableEcoQos.IsChecked = _config.DisableEcoQos;
+        ChkDlssKeepSr.IsChecked = _config.DlssKeepSr;
 
         ChkAetherMenu.IsChecked = _config.AetherMenu;
         ChkHomestead.IsChecked = _config.Homestead;
@@ -134,6 +135,15 @@ public partial class MainWindow : Window
         ChkAetherSwap.IsChecked = _config.AetherSwap;
         ChkNativeControls.IsChecked = _config.NativeControls;
         ChkAetherMp.IsChecked = _config.AetherMp;
+
+        ChkViseEnabled.IsChecked = _config.ViseEnabled;
+        ChkModBankHeist.IsChecked = _config.ModBankHeist;
+        ChkModLeonidaPatrol.IsChecked = _config.ModLeonidaPatrol;
+        ChkModFlyingCars.IsChecked = _config.ModFlyingCars;
+        ChkModExtendedShops.IsChecked = _config.ModExtendedShops;
+        ChkModGarageLens.IsChecked = _config.ModGarageLens;
+        ChkModHelpMe.IsChecked = _config.ModHelpMe;
+        ChkModFruitbridge.IsChecked = _config.ModFruitbridge;
 
         LoadProfiles();
         RefreshSummary();
@@ -241,6 +251,7 @@ public partial class MainWindow : Window
         _config.AsyncCompute = ChkAsyncCompute.IsChecked == true;
         _config.MouseRawThread = ChkMouseRawThread.IsChecked == true;
         _config.DisableEcoQos = ChkDisableEcoQos.IsChecked == true;
+        _config.DlssKeepSr = ChkDlssKeepSr.IsChecked == true;
 
         _config.AetherMenu = ChkAetherMenu.IsChecked == true;
         _config.Homestead = ChkHomestead.IsChecked == true;
@@ -255,6 +266,15 @@ public partial class MainWindow : Window
         }
         _config.NativeControls = ChkNativeControls.IsChecked == true;
         _config.AetherMp = ChkAetherMp.IsChecked == true;
+
+        _config.ViseEnabled = ChkViseEnabled.IsChecked == true;
+        _config.ModBankHeist = ChkModBankHeist.IsChecked == true;
+        _config.ModLeonidaPatrol = ChkModLeonidaPatrol.IsChecked == true;
+        _config.ModFlyingCars = ChkModFlyingCars.IsChecked == true;
+        _config.ModExtendedShops = ChkModExtendedShops.IsChecked == true;
+        _config.ModGarageLens = ChkModGarageLens.IsChecked == true;
+        _config.ModHelpMe = ChkModHelpMe.IsChecked == true;
+        _config.ModFruitbridge = ChkModFruitbridge.IsChecked == true;
 
         _lastSelfWriteUtc = DateTime.UtcNow;
         _config.Save(_activeConfigPath);

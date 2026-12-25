@@ -274,6 +274,7 @@
                                     <CheckBox x:Name="ChkAsyncCompute" Content="Async Compute (GPU)" Margin="0,0,10,8" Checked="AnySetting_Changed" Unchecked="AnySetting_Changed" />
                                     <CheckBox x:Name="ChkMouseRawThread" Content="Mouse Raw Thread (1:1)" Margin="5,0,5,8" Checked="AnySetting_Changed" Unchecked="AnySetting_Changed" />
                                     <CheckBox x:Name="ChkDisableEcoQos" Content="Desativar EcoQoS (Win11)" Margin="10,0,0,8" Checked="AnySetting_Changed" Unchecked="AnySetting_Changed" />
+                                    <CheckBox x:Name="ChkDlssKeepSr" Content="Manter DLSS SR em memória" Margin="0,6,10,0" Checked="AnySetting_Changed" Unchecked="AnySetting_Changed" />
                                 </UniformGrid>
                             </StackPanel>
                         </Border>
@@ -293,6 +294,22 @@
                                     <CheckBox x:Name="ChkAetherSwap" Content="AetherSwap — Trocar Protagonistas (Tecla F5)" Margin="0,0,0,12" Checked="AnySetting_Changed" Unchecked="AnySetting_Changed" />
                                     <CheckBox x:Name="ChkNativeControls" Content="Controles Nativos Mouse/Teclado (Tecla F2)" Margin="0,0,0,12" Checked="AnySetting_Changed" Unchecked="AnySetting_Changed" />
                                     <CheckBox x:Name="ChkAetherMp" Content="AetherMP / FasterMP Multiplayer (Tecla F8)" Margin="0,0,0,4" Checked="AnySetting_Changed" Unchecked="AnySetting_Changed" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14">
+                                <StackPanel>
+                                    <TextBlock Text="MODS DA COMUNIDADE (RUNTIME VISE + LUAU)" FontSize="14" FontWeight="Black" Foreground="{StaticResource BrushCyan}" Margin="0,0,0,6" />
+                                    <TextBlock Text="Ative o Runtime VISE abaixo para carregar mods Luau no jogo (Menu VISE: tecla Insert ou RB + D-Pad Esq)." FontSize="12" Foreground="{StaticResource BrushMuted}" Margin="0,0,0,14" TextWrapping="Wrap" />
+                                    <CheckBox x:Name="ChkViseEnabled" Content="Ativar Runtime VISE (necessário para os mods Luau abaixo)" Margin="0,0,0,12" Checked="AnySetting_Changed" Unchecked="AnySetting_Changed" />
+                                    <Separator Background="{StaticResource BrushBorder}" Margin="0,2,0,12" />
+                                    <CheckBox x:Name="ChkModBankHeist" Content="Assalto ao Banco (Bank Heist) — Planeje e execute assaltos a bancos" Margin="0,0,0,10" Checked="AnySetting_Changed" Unchecked="AnySetting_Changed" />
+                                    <CheckBox x:Name="ChkModLeonidaPatrol" Content="Patrulha de Leonida (Leonida Patrol) — Modo policial, viatura e ocorrências" Margin="0,0,0,10" Checked="AnySetting_Changed" Unchecked="AnySetting_Changed" />
+                                    <CheckBox x:Name="ChkModFlyingCars" Content="Carros Voadores (Flying Cars) — Modo voo para qualquer veículo" Margin="0,0,0,10" Checked="AnySetting_Changed" Unchecked="AnySetting_Changed" />
+                                    <CheckBox x:Name="ChkModExtendedShops" Content="Lojas Expandidas (Extended Shops) — Novas lojas no mapa e Pause" Margin="0,0,0,10" Checked="AnySetting_Changed" Unchecked="AnySetting_Changed" />
+                                    <CheckBox x:Name="ChkModGarageLens" Content="Câmera de Garagem (Garage Lens) — Visualização livre e fotos de veículos" Margin="0,0,0,10" Checked="AnySetting_Changed" Unchecked="AnySetting_Changed" />
+                                    <CheckBox x:Name="ChkModHelpMe" Content="Socorro Médico (Help Me) — Resgate médico rápido em emergência" Margin="0,0,0,10" Checked="AnySetting_Changed" Unchecked="AnySetting_Changed" />
+                                    <CheckBox x:Name="ChkModFruitbridge" Content="Barras FruitBridge — Interface de status e barras extras na tela" Margin="0,0,0,4" Checked="AnySetting_Changed" Unchecked="AnySetting_Changed" />
                                 </StackPanel>
                             </Border>
                             <WrapPanel>

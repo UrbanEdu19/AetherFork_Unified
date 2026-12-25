@@ -482,6 +482,11 @@ function Menu-ModsUnificados {
         Write-Host "  8. AetherSwap (Troca de Protagonista)    : $(Format-StatusBadge $script:Config.aether_swap) (Lucia->$($script:Config.aether_swap_lucia) | Jason->$($script:Config.aether_swap_jason))"
         Write-Host "  9. Personagem no lugar da Lucia (Swap)   : $($script:Config.aether_swap_lucia)"
         Write-Host "  J. Personagem no lugar do Jason (Swap)   : $($script:Config.aether_swap_jason)"
+        Write-Host "  V. Runtime VISE (Insert - Mods Luau)     : $(Format-StatusBadge $script:Config.vise_enabled)"
+        Write-Host "  K. Assalto ao Banco (Bank Heist)         : $(Format-StatusBadge $script:Config.mod_bank_heist)"
+        Write-Host "  T. Patrulha de Leonida (Policia)         : $(Format-StatusBadge $script:Config.mod_leonida_patrol)"
+        Write-Host "  F. Carros Voadores (Flying Cars)         : $(Format-StatusBadge $script:Config.mod_flying_cars)"
+        Write-Host "  E. Lojas Expandidas / Garagem / Socorro  : Lojas=$(Format-StatusBadge $script:Config.mod_extended_shops) | Garagem=$(Format-StatusBadge $script:Config.mod_garage_lens) | Socorro=$(Format-StatusBadge $script:Config.mod_help_me) | Barras=$(Format-StatusBadge $script:Config.mod_fruitbridge)"
         Write-Host "  B. Fazer Backup dos Saves Agora"
         Write-Host "  L. Limpar Cache de Shaders / Pipeline"
         Write-Host "  ?. O que cada item faz? (Guia Rapido)"
@@ -533,6 +538,18 @@ function Menu-ModsUnificados {
             }
             "9" { $script:Config.aether_swap_lucia = Read-ChoiceFromList "Substituto da Lucia" @("Lucia", "Vicki", "Mandy", "Bae-Luxe", "Roxy", "Jason") $script:Config.aether_swap_lucia; Save-Active }
             "J" { $script:Config.aether_swap_jason = Read-ChoiceFromList "Substituto do Jason" @("Jason", "Cal", "Boobie Ike", "Dre'Quan", "Raul", "Brian Heder", "Lucia") $script:Config.aether_swap_jason; Save-Active }
+            "V" { $script:Config.vise_enabled = Toggle-Bool $script:Config.vise_enabled; Save-Active }
+            "K" { $script:Config.mod_bank_heist = Toggle-Bool $script:Config.mod_bank_heist; Save-Active }
+            "T" { $script:Config.mod_leonida_patrol = Toggle-Bool $script:Config.mod_leonida_patrol; Save-Active }
+            "F" { $script:Config.mod_flying_cars = Toggle-Bool $script:Config.mod_flying_cars; Save-Active }
+            "E" {
+                $subMod = Read-ChoiceFromList "Mods Extras VISE (Luau)" @("Lojas Expandidas (Extended Shops)", "Camera de Garagem (Garage Lens)", "Socorro Medico (Help Me)", "Barras FruitBridge") "Lojas Expandidas (Extended Shops)"
+                if ($subMod -like "Lojas*") { $script:Config.mod_extended_shops = Toggle-Bool $script:Config.mod_extended_shops }
+                elseif ($subMod -like "Camera*") { $script:Config.mod_garage_lens = Toggle-Bool $script:Config.mod_garage_lens }
+                elseif ($subMod -like "Socorro*") { $script:Config.mod_help_me = Toggle-Bool $script:Config.mod_help_me }
+                elseif ($subMod -like "Barras*") { $script:Config.mod_fruitbridge = Toggle-Bool $script:Config.mod_fruitbridge }
+                Save-Active
+            }
             "B" {
                 $bkp = Backup-AetherSaves -RootDir $RootDir -GameDir $script:Hw.GameDir
                 if ($bkp) { Write-Host "Backup salvo em: $bkp" -ForegroundColor Green } else { Write-Host "Nenhuma pasta de save encontrada para backup." -ForegroundColor Yellow }
