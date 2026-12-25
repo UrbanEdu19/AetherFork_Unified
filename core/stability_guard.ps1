@@ -302,6 +302,18 @@ function Start-AetherGame {
     $env:LARP_GPU_DETILE = if ($Config.gpu_detile) { "1" } else { "0" }
     $env:LARP_COMPACT_TEXTURES = if ($Config.compact_textures) { "1" } else { "0" }
     $env:LARP_COPY_SLAB_REUSE = if ($Config.copy_slab_reuse) { "1" } else { "0" }
+    $env:LARP_COPY_SLAB_BINS = "1"
+    $env:LARP_COPY_SLAB_BUDGET = "1"
+    $env:LARP_THIN_STEAL_SMALLEST = "1"
+    $env:LARP_THIN_TAIL_BOOST = "1"
+    $env:LARP_THIN_PREFIX_FLUSH = "1"
+    $env:LARP_THIN_SPIN_US = "40"
+    $env:LARP_SUBRENDER_FAST_POP = "1"
+    $env:LARP_SUBRENDER_BOOST_PRIORITY = "1"
+    $env:LARP_OPT_FEED_UNLOCKED = "1"
+    $env:LARP_OPT_FENCE_WAIT = "1"
+    $env:LARP_BARRIER_MERGE = "1"
+    $env:LARP_COALESCE_SENDS = "1"
     $env:LARP_RT_COMPACT_PREBUILT = if ($Config.rt_compact_prebuilt) { "1" } else { "0" }
     if ($Config.sync_log) {
         $env:LARP_SYNC_LOG = "1"
