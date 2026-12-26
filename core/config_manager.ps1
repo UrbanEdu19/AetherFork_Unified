@@ -261,6 +261,7 @@ function Sync-AetherSettingsIni {
         "heat_haze = $(if ($Config.heat_haze) { 'on' } else { 'off' })",
         "motion_blur = $($Config.motion_blur)",
         "gamma = $($Config.gamma)",
+        "full_reflections = on",
         "",
         "[untested]",
         "directional_shadow_quality = $($Config.directional_shadow_quality)",

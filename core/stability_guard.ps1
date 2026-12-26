@@ -309,18 +309,11 @@ function Start-AetherGame {
     $env:LARP_THIN_PREFIX_FLUSH = "1"
     $env:LARP_THIN_SPIN_US = "40"
     $env:LARP_THIN_EARLY_PRIORITY = "1"
-    $env:LARP_THIN_ADAPTIVE_SHED = "1"
     $env:LARP_THIN_BOOST_CAP_STREAMING = "1"
     $env:LARP_SUBRENDER_FAST_POP = "1"
     $env:LARP_SUBRENDER_BOOST_PRIORITY = "1"
     $env:LARP_SUBRENDER_TARGETED_WAKE = "1"
     $env:LARP_SUBRENDER_LATE_PRODUCER = "1"
-    $env:LARP_SUBRENDER_A2_FIRST = "1"
-    $env:LARP_SUBRENDER_SKIP_YIELD = "1"
-    $env:LARP_LPT_HOIST_DEP = "1"
-    $env:LARP_OPT_FEED_UNLOCKED = "1"
-    $env:LARP_OPT_FENCE_WAIT = "1"
-    $env:LARP_BARRIER_MERGE = "1"
     $env:LARP_COALESCE_SENDS = "1"
     $env:LARP_RT_COMPACT_PREBUILT = if ($Config.rt_compact_prebuilt) { "1" } else { "0" }
     if ($Config.sync_log) {
