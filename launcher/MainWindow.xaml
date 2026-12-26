@@ -21,7 +21,7 @@
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
-            <!-- BARRA DE TITULO CUSTOMIZADA ESTILO LEONIDA -->
+            <!-- BARRA DE TITULO CUSTOMIZADA AETHERFORK -->
             <Grid Grid.Row="0" Background="#070B16">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -61,7 +61,7 @@
                                 </Border>
                                 <StackPanel VerticalAlignment="Center">
                                     <TextBlock Text="AETHERFORK" FontSize="17" FontWeight="Black" Foreground="{StaticResource BrushText}" />
-                                    <TextBlock Text="Leonida Edition • PT-BR" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource BrushPink}" />
+                                    <TextBlock Text="Motor v0.9.2 • PT-BR" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource BrushCyan}" />
                                 </StackPanel>
                             </StackPanel>
                         </StackPanel>
@@ -115,17 +115,17 @@
                     <!-- ABA 1: INICIO & PERFIS -->
                     <ScrollViewer x:Name="PageHome" Grid.Row="0" VerticalScrollBarVisibility="Auto">
                         <StackPanel>
-                            <!-- Hero Banner Vice City / Leonida -->
-                            <Border Background="{StaticResource ViceHeroGradient}" BorderBrush="#EC489944" BorderThickness="1" CornerRadius="14" Padding="24" Margin="0,0,0,18">
+                            <!-- Hero Banner Moderno AetherFork -->
+                            <Border Background="{StaticResource ViceHeroGradient}" BorderBrush="#22D3EE44" BorderThickness="1" CornerRadius="14" Padding="24" Margin="0,0,0,18">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <StackPanel>
-                                        <TextBlock Text="WELCOME TO LEONIDA  •  MOTOR v0.9.2" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource BrushPink}" />
+                                        <TextBlock Text="AETHERFORK UNIFIED  •  MOTOR v0.9.2" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource BrushCyan}" />
                                         <TextBlock Text="GTA VI — AetherFork Unified" FontSize="28" FontWeight="Black" Foreground="{StaticResource BrushText}" Margin="0,4,0,6" />
-                                        <TextBlock Text="Sincronizado em tempo real com o AetherFork.cmd. Motor PT-BR, proteção anti-crash (0x887A0005), perfis otimizados e suíte completa de mods." FontSize="13.5" Foreground="#CBD5E1" TextWrapping="Wrap" MaxWidth="560" HorizontalAlignment="Left" />
+                                        <TextBlock Text="Launcher unificado em tempo real com proteção anti-crash (0x887A0005), otimizações de CPU/VRAM, menu nativo 100% PT-BR e suíte completa de mods." FontSize="13.5" Foreground="#CBD5E1" TextWrapping="Wrap" MaxWidth="560" HorizontalAlignment="Left" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
                                         <Border Background="#070B16CC" BorderBrush="#22D3EE55" BorderThickness="1" CornerRadius="10" Padding="15,11">

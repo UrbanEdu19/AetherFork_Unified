@@ -1,13 +1,13 @@
 # ⚡ GTA VI — AetherFork Unified (Motor v0.9.2)
 
-> **Plug & Play, novo Launcher `.exe` estilo Leonida, mais fluidez na cidade, visual unificado Obsidian & Cyan Elétrico e um arsenal completo de mods in-game.**  
-> Baixe, abra o **`AetherFork.exe`**, aponte a pasta do jogo e caia direto em Leonida com **DLSS / FSR 3.1 / XeSS 3**, **Filtro Anisotrópico 16x**, **Reflexos Completos / Raw**, **Estabilizador de Quadros**, **Filtro de Cor**, suporte **DualSense no `F10`**, proteção anti-crash (`0x887A0005`), perfis prontos e tudo **100% em PT-BR**.
+> **Plug & Play, novo Launcher `.exe` moderno, mais fluidez na cidade, visual unificado Obsidian & Cyan Elétrico e um arsenal completo de mods in-game.**  
+> Baixe, abra o **`AetherFork.exe`**, aponte a pasta do jogo e jogue com **DLSS / FSR 3.1 / XeSS 3**, **Filtro Anisotrópico 16x**, **Reflexos Completos / Raw**, **Estabilizador de Quadros**, **Filtro de Cor**, suporte **DualSense no `F10`**, proteção anti-crash (`0x887A0005`), perfis prontos e tudo **100% em PT-BR**.
 
 ---
 
 ## 🔥 Por que baixar o AetherFork Unified?
 
-- **🖥️ Novo Launcher GUI (`AetherFork.exe`):** Interface moderna em estilo GTA VI (Leonida Neon + Obsidian & Cyan) para trocar perfis, ajustar vídeo, memória, ativar mods, instalar SDKs e analisar logs com 1 clique — mantendo o `AetherFork.cmd` como modo avançado opcional.
+- **🖥️ Novo Launcher GUI (`AetherFork.exe`):** Interface moderna em tema **Obsidian & Electric Cyan** para trocar perfis, ajustar vídeo, memória, ativar mods, instalar SDKs e analisar logs com 1 clique — mantendo o `AetherFork.cmd` como modo avançado opcional.
 - **🚀 Motor AetherFork v0.9.2 turbinado:** **Estabilizador de Quadros (Frame Pacing)**, **Filtro Anisotrópico 16x**, **Reflexos Completos & Raw**, **Nitidez de Texturas**, **Filtro de Cor**, **abas Controle & DualSense no `F10`**, paralelismo de CPU, fim do EcoQoS no Windows, **Mouse Raw Thread (1:1)** e **proteção anti-crash automática**.
 - **🎨 Visual & Marca 100% Padronizados:** Tanto o **AetherMenu (`F4`)** quanto o **Overlay e Ajustes Ao Vivo (`F9`/`F10`)** compartilham a identidade **Aether Obsidian & Electric Cyan**, logo geométrica **AetherFork**, opções em **ordem alfabética** e **100% em PT-BR**.
 - **⚡ Perfis em 1 Clique:** Escolha entre **RTX 3080 10 GB**, **Series S Fluido**, **Series X Safe**, **Híbrido** ou **Laptop 6 GB VRAM** direto no `AetherFork.cmd`.

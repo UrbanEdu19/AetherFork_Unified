@@ -3,16 +3,16 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              StartupUri="MainWindow.xaml">
     <Application.Resources>
-        <!-- Paleta GTA VI Leonida Neon: Deep Vice Night + Electric Cyan + Sunset Pink -->
-        <Color x:Key="BgDeep">#060913</Color>
-        <Color x:Key="BgPanel">#0B1120</Color>
-        <Color x:Key="BgCard">#11192E</Color>
-        <Color x:Key="BgCardHover">#1A2542</Color>
-        <Color x:Key="BgInput">#090E1B</Color>
-        <Color x:Key="BorderSubtle">#223252</Color>
+        <!-- Paleta Obsidian Carbon + Electric Cyan & Violet -->
+        <Color x:Key="BgDeep">#050811</Color>
+        <Color x:Key="BgPanel">#0A0F1D</Color>
+        <Color x:Key="BgCard">#10172A</Color>
+        <Color x:Key="BgCardHover">#17223B</Color>
+        <Color x:Key="BgInput">#080D1A</Color>
+        <Color x:Key="BorderSubtle">#1E2B45</Color>
         <Color x:Key="AccentCyan">#22D3EE</Color>
-        <Color x:Key="AccentNeonPink">#FB7185</Color>
-        <Color x:Key="AccentMagenta">#EC4899</Color>
+        <Color x:Key="AccentNeonPink">#818CF8</Color>
+        <Color x:Key="AccentMagenta">#A855F7</Color>
         <Color x:Key="AccentGold">#FBBF24</Color>
         <Color x:Key="AccentGreen">#34D399</Color>
         <Color x:Key="TextMain">#F8FAFC</Color>
@@ -33,21 +33,21 @@
         <SolidColorBrush x:Key="BrushMuted" Color="{StaticResource TextMuted}" />
 
         <LinearGradientBrush x:Key="ViceHeroGradient" StartPoint="0,0" EndPoint="1,1">
-            <GradientStop Color="#0F2042" Offset="0.0" />
-            <GradientStop Color="#1F163B" Offset="0.52" />
-            <GradientStop Color="#3B1330" Offset="1.0" />
+            <GradientStop Color="#0D1936" Offset="0.0" />
+            <GradientStop Color="#121B3A" Offset="0.55" />
+            <GradientStop Color="#1D163B" Offset="1.0" />
         </LinearGradientBrush>
 
         <LinearGradientBrush x:Key="ViceAccentBar" StartPoint="0,0" EndPoint="1,0">
-            <GradientStop Color="#22D3EE" Offset="0.0" />
-            <GradientStop Color="#A855F7" Offset="0.5" />
-            <GradientStop Color="#EC4899" Offset="1.0" />
+            <GradientStop Color="#06B6D4" Offset="0.0" />
+            <GradientStop Color="#22D3EE" Offset="0.45" />
+            <GradientStop Color="#818CF8" Offset="1.0" />
         </LinearGradientBrush>
 
         <LinearGradientBrush x:Key="PlayButtonGradient" StartPoint="0,0" EndPoint="1,0">
             <GradientStop Color="#06B6D4" Offset="0.0" />
-            <GradientStop Color="#22D3EE" Offset="0.45" />
-            <GradientStop Color="#EC4899" Offset="1.0" />
+            <GradientStop Color="#22D3EE" Offset="0.55" />
+            <GradientStop Color="#818CF8" Offset="1.0" />
         </LinearGradientBrush>
 
         <!-- Navegacao Lateral -->
