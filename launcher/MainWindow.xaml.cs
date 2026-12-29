@@ -87,8 +87,11 @@ public partial class MainWindow : Window
         CmbUpscalerMode.ItemsSource = new[] { "quality", "balanced", "performance", "ultra performance", "native", "0.54", "0.62" };
         CmbDlssPreset.ItemsSource = new[] { "k", "j", "m", "l", "default" };
         CmbRayReconstruction.ItemsSource = new[] { "off", "on" };
-        CmbFrameGeneration.ItemsSource = new[] { "off", "on" };
-        CmbFrameRate.ItemsSource = new[] { 30, 40, 60, 90, 120, 0 };
+        CmbUpscalerSharpener.ItemsSource = new[] { "rcas", "cas", "off" };
+        CmbFrameGenerator.ItemsSource = new[] { "dlss", "xess", "fsr", "mvfg", "ditto" };
+        CmbFrameGeneration.ItemsSource = new[] { "off", "on", "2x", "3x", "4x" };
+        CmbFgBackend.ItemsSource = new[] { "ngx", "streamline" };
+        CmbFrameRate.ItemsSource = new[] { 30, 40, 60, 72, 90, 120, 0 };
         CmbPerfOverlay.ItemsSource = new[] { "off", "simple", "full" };
         CmbCrowdDensity.ItemsSource = new[] { "default", "50%", "75%", "100%" };
         CmbTextureDetail.ItemsSource = new[] { "full", "1 level down", "2 levels down" };
@@ -107,7 +110,10 @@ public partial class MainWindow : Window
         CmbUpscalerMode.SelectedItem = _config.UpscalerMode;
         CmbDlssPreset.SelectedItem = _config.DlssPreset;
         CmbRayReconstruction.SelectedItem = _config.RayReconstruction;
+        CmbUpscalerSharpener.SelectedItem = _config.UpscalerSharpener;
+        CmbFrameGenerator.SelectedItem = _config.FrameGenerator;
         CmbFrameGeneration.SelectedItem = _config.FrameGeneration;
+        CmbFgBackend.SelectedItem = _config.FgBackend;
         CmbFrameRate.SelectedItem = _config.FrameRate;
         CmbPerfOverlay.SelectedItem = _config.PerfOverlay;
         CmbCrowdDensity.SelectedItem = _config.CrowdDensity;
@@ -121,7 +127,17 @@ public partial class MainWindow : Window
 
         ChkBorderless.IsChecked = _config.Borderless;
         ChkHdr.IsChecked = _config.Hdr;
+        ChkTearing.IsChecked = _config.Tearing;
+        ChkVsync.IsChecked = _config.Vsync;
+        ChkFlipRebase.IsChecked = _config.FlipRebase;
         ChkFirstPerson.IsChecked = _config.FirstPerson;
+        ChkDlssInt8.IsChecked = _config.DlssInt8;
+        ChkMfgUnlocker.IsChecked = _config.MfgUnlocker;
+        ChkFgPaceMade.IsChecked = _config.FgPaceMade;
+        ChkReflexSleep.IsChecked = _config.ReflexSleep;
+        ChkFrameWarp.IsChecked = _config.FrameWarp;
+        ChkFgHudless.IsChecked = _config.FgHudless;
+        ChkFrameCatchUp.IsChecked = _config.FrameCatchUp;
         ChkAsyncCompute.IsChecked = _config.AsyncCompute;
         ChkMouseRawThread.IsChecked = _config.MouseRawThread;
         ChkDisableEcoQos.IsChecked = _config.DisableEcoQos;
@@ -193,6 +209,10 @@ public partial class MainWindow : Window
 
     private void RefreshHardwareAndStatus()
     {
+        bool hasDlssNr = File.Exists(Path.Combine(_rootDir, "runtime", "bin", "dlss", "nvngx_dlssnr.dll"));
+        TxtDlssNrStatus.Text = hasDlssNr ? "✓ nvngx_dlssnr.dll (DLSS 5 / DLSSNR)" : "nvngx_dlssnr.dll ausente";
+        TxtDlssNrStatus.Foreground = (System.Windows.Media.Brush)FindResource(hasDlssNr ? "BrushGreen" : "BrushPink");
+
         var gameDirFile = Path.Combine(_rootDir, "runtime", "game-dir.txt");
         var gameDir = File.Exists(gameDirFile) ? File.ReadAllText(gameDirFile).Trim() : "";
         TxtGameDir.Text = gameDir;
@@ -229,7 +249,10 @@ public partial class MainWindow : Window
         if (CmbUpscalerMode.SelectedItem is string um) _config.UpscalerMode = um;
         if (CmbDlssPreset.SelectedItem is string dp) _config.DlssPreset = dp;
         if (CmbRayReconstruction.SelectedItem is string rr) _config.RayReconstruction = rr;
+        if (CmbUpscalerSharpener.SelectedItem is string us) _config.UpscalerSharpener = us;
+        if (CmbFrameGenerator.SelectedItem is string fgen) _config.FrameGenerator = fgen;
         if (CmbFrameGeneration.SelectedItem is string fg) _config.FrameGeneration = fg;
+        if (CmbFgBackend.SelectedItem is string fgb) _config.FgBackend = fgb;
         if (CmbFrameRate.SelectedItem is int fps) _config.FrameRate = fps;
         if (CmbPerfOverlay.SelectedItem is string po) _config.PerfOverlay = po;
         if (CmbCrowdDensity.SelectedItem is string cd)
@@ -247,7 +270,17 @@ public partial class MainWindow : Window
 
         _config.Borderless = ChkBorderless.IsChecked == true;
         _config.Hdr = ChkHdr.IsChecked == true;
+        _config.Tearing = ChkTearing.IsChecked == true;
+        _config.Vsync = ChkVsync.IsChecked == true;
+        _config.FlipRebase = ChkFlipRebase.IsChecked == true;
         _config.FirstPerson = ChkFirstPerson.IsChecked == true;
+        _config.DlssInt8 = ChkDlssInt8.IsChecked == true;
+        _config.MfgUnlocker = ChkMfgUnlocker.IsChecked == true;
+        _config.FgPaceMade = ChkFgPaceMade.IsChecked == true;
+        _config.ReflexSleep = ChkReflexSleep.IsChecked == true;
+        _config.FrameWarp = ChkFrameWarp.IsChecked == true;
+        _config.FgHudless = ChkFgHudless.IsChecked == true;
+        _config.FrameCatchUp = ChkFrameCatchUp.IsChecked == true;
         _config.AsyncCompute = ChkAsyncCompute.IsChecked == true;
         _config.MouseRawThread = ChkMouseRawThread.IsChecked == true;
         _config.DisableEcoQos = ChkDisableEcoQos.IsChecked == true;

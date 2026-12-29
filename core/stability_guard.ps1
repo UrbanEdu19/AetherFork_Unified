@@ -274,12 +274,15 @@ function Start-AetherGame {
     $env:LARP_DS_TOUCHPAD = [string]$Config.ds_touchpad
 
     # Log de sistema (inspirado no larp-amd)
+    $dlssNrDll = Join-Path $binDir "dlss\nvngx_dlssnr.dll"
+    $dlssNrStatus = if (Test-Path -LiteralPath $dlssNrDll) { "Presente (DLSSNR/DLSS5)" } else { "Ausente" }
     $sysLogPath = Join-Path $logsDir "system.log"
     $sysInfo = @(
         "Timestamp: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')",
         "GPU: $($Hw.GpuName) | VRAM: $($Hw.VramMb) MB | NVIDIA=$($Hw.IsNvidia) | AMD=$($Hw.IsAmd)",
         "CPU Threads: $($Hw.CpuThreads) | RAM: $($Hw.RamGb) GB | Commit Limit: $($Hw.CommitLimitGb) GB",
-        "Profile: $($Config.profile_name) | Console: $($Config.console) | Res: $($Config.resolution)"
+        "Profile: $($Config.profile_name) | Console: $($Config.console) | Res: $($Config.resolution)",
+        "Upscaler: $($Config.upscaler) ($($Config.upscaler_mode)) | FG: $($Config.frame_generation) ($($Config.frame_generator)) | nvngx_dlssnr.dll: $dlssNrStatus"
     )
     Set-Content -LiteralPath $sysLogPath -Value ($sysInfo -join "`r`n") -Encoding UTF8
 
@@ -353,6 +356,14 @@ function Start-AetherGame {
         $env:LARP_PRESENT_MAX_INFLIGHT = [string]$Config.present_max_inflight
     }
 
+    # Otimizacoes de CPU/GPU (cull-first e upload arenas compartilhadas)
+    $env:LARP_CULL_FIRST = "1"
+    $env:LARP_UPLOAD_ARENA_SHARED = "1"
+    $env:LARP_HEAP_GROW_ONE = "1"
+    $env:LARP_ASYNC_RESIDENT = "1"
+    $env:LARP_UPLOAD_ARENA_AHEAD = "1"
+    $env:LARP_UPLOAD_HEAP_RETAIN = "1"
+
     # Diagnostico & Watchdog (no VODKA, LARP_D3D12_DRED usa .is_some(), entao so definimos se ativo!)
     if ($Config.d3d12_dred) {
         $env:LARP_D3D12_DRED = "1"
@@ -369,7 +380,7 @@ function Start-AetherGame {
     }
     if ($Config.overlay_theme) {
         if ($Config.overlay_theme -eq "aether") {
-            $env:LARP_OVERLAY_THEME = "aether;accent=#22d3ee;bg=#0a0f1a;bg-elevated=#0f172a;surface=#162033;surface-hover=#1e293b;border=#2a3a52;ok=#34d399;warn=#fbbf24"
+            $env:LARP_OVERLAY_THEME = "aether;accent=#22d3ee;bg=#070d18;bg-elevated=#0d1626;surface=#132038;surface-hover=#1b2d4d;border=#243b61;ok=#34d399;warn=#fbbf24"
         } else {
             $env:LARP_OVERLAY_THEME = [string]$Config.overlay_theme
         }

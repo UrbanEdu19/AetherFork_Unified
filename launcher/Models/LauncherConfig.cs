@@ -128,6 +128,45 @@ public class LauncherConfig
     [JsonPropertyName("dlss_keep_sr")]
     public bool DlssKeepSr { get; set; } = false;
 
+    [JsonPropertyName("fg_backend")]
+    public string FgBackend { get; set; } = "ngx";
+
+    [JsonPropertyName("mfg_unlocker")]
+    public bool MfgUnlocker { get; set; } = false;
+
+    [JsonPropertyName("fg_pace_made")]
+    public bool FgPaceMade { get; set; } = true;
+
+    [JsonPropertyName("fg_hudless")]
+    public bool FgHudless { get; set; } = true;
+
+    [JsonPropertyName("reflex_sleep")]
+    public bool ReflexSleep { get; set; } = true;
+
+    [JsonPropertyName("frame_warp")]
+    public bool FrameWarp { get; set; } = false;
+
+    [JsonPropertyName("frame_warp_reach")]
+    public string FrameWarpReach { get; set; } = "1.9";
+
+    [JsonPropertyName("upscaler_sharpener")]
+    public string UpscalerSharpener { get; set; } = "rcas";
+
+    [JsonPropertyName("dlss_int8")]
+    public bool DlssInt8 { get; set; } = false;
+
+    [JsonPropertyName("tearing")]
+    public bool Tearing { get; set; } = true;
+
+    [JsonPropertyName("vsync")]
+    public bool Vsync { get; set; } = false;
+
+    [JsonPropertyName("frame_catch_up")]
+    public bool FrameCatchUp { get; set; } = true;
+
+    [JsonPropertyName("flip_rebase")]
+    public bool FlipRebase { get; set; } = true;
+
     [JsonPropertyName("vise_enabled")]
     public bool ViseEnabled { get; set; } = false;
 

@@ -1,53 +1,101 @@
-# ⚡ GTA VI — AetherFork Unified (Motor v0.9.2)
+# ⚡ GTA VI — AetherFork Unified
 
-> **Plug & Play, novo Launcher `.exe` moderno, mais fluidez na cidade, visual unificado Obsidian & Cyan Elétrico e um arsenal completo de mods in-game.**  
-> Baixe, abra o **`AetherFork.exe`**, aponte a pasta do jogo e jogue com **DLSS / FSR 3.1 / XeSS 3**, **Filtro Anisotrópico 16x**, **Reflexos Completos / Raw**, **Estabilizador de Quadros**, **Filtro de Cor**, suporte **DualSense no `F10`**, proteção anti-crash (`0x887A0005`), perfis prontos e tudo **100% em PT-BR**.
-
----
-
-## 🔥 Por que baixar o AetherFork Unified?
-
-- **🖥️ Novo Launcher GUI (`AetherFork.exe`):** Interface moderna em tema **Obsidian & Electric Cyan** para trocar perfis, ajustar vídeo, memória, ativar mods, instalar SDKs e analisar logs com 1 clique — mantendo o `AetherFork.cmd` como modo avançado opcional.
-- **🚀 Motor AetherFork v0.9.2 turbinado:** **Estabilizador de Quadros (Frame Pacing)**, **Filtro Anisotrópico 16x**, **Reflexos Completos & Raw**, **Nitidez de Texturas**, **Filtro de Cor**, **abas Controle & DualSense no `F10`**, paralelismo de CPU, fim do EcoQoS no Windows, **Mouse Raw Thread (1:1)** e **proteção anti-crash automática**.
-- **🎨 Visual & Marca 100% Padronizados:** Tanto o **AetherMenu (`F4`)** quanto o **Overlay e Ajustes Ao Vivo (`F9`/`F10`)** compartilham a identidade **Aether Obsidian & Electric Cyan**, logo geométrica **AetherFork**, opções em **ordem alfabética** e **100% em PT-BR**.
-- **⚡ Perfis em 1 Clique:** Escolha entre **RTX 3080 10 GB**, **Series S Fluido**, **Series X Safe**, **Híbrido** ou **Laptop 6 GB VRAM** direto no `AetherFork.cmd`.
+> **Plug & Play, Launcher `.exe` moderno, motor próprio otimizado para FPS real, DLSS 5 / Neural Rendering nativo estilo MFG, sombras solares ultra-definidas, identidade visual exclusiva AetherFork e 100% em Português do Brasil.**
 
 ---
 
-## 🧩 Mods Inclusos & Atalhos
+## 🇧🇷 Português (Brasil)
 
-Ative ou desative qualquer mod sem mexer em pastas pelo menu **`R`** (ou **`M`**) do **`AetherFork.cmd`**:
+### ✨ O que há no AetherFork Unified?
 
-| Mod / Recurso | O que faz | Atalho no Jogo |
+- **🖥️ Launcher Gráfico (`AetherFork.exe`) & Modo Avançado (`AetherFork.cmd`):**
+  - Gerenciamento de perfis com 1 clique (**RTX 3080 10 GB**, **Series S Fluido**, **Series X Safe**, **Híbrido**, **Laptop 6 GB VRAM**).
+  - Configuração completa de **Vídeo & Gráficos**, **Memória & Fluidez**, **Mods In-Game**, **Sistema & SDKs** e **Logs & Diagnóstico**.
+  - Sincronização em tempo real com `active_config.json` e `settings.ini`, preservando suas preferências feitas no menu **F10** dentro do jogo.
+- **🚀 Motor Otimizado para FPS Real & Qualidade Gráfica:**
+  - **DLSS / FSR 3.1 / XeSS 2.0.2**, **Filtro Anisotrópico 16x**, **Reflexos Completos**, **Sombras do Sol em Ultra**, **SSRO otimizado**, **Estabilizador de Quadros (Frame Pacing)**, **NVIDIA Reflex** e **Anti-EcoQoS (Windows 11)**.
+  - **Neural Rendering (DLSS 5 / MFG) Nativo:** funciona diretamente dentro do jogo sem precisar de aplicativos externos, com suporte à DLL oficial `nvngx_dlssnr.dll` e shader nativo de alto contraste/micro-detalhes (`20%` a `300%`, modos `Natural`, `Padrão` e `Cinematográfico`).
+  - **Otimizações de CPU/GPU:** `LARP_CULL_FIRST=1`, arenas de upload compartilhadas (`LARP_UPLOAD_ARENA_SHARED=1`), residência assíncrona de texturas (`LARP_ASYNC_RESIDENT=1`) e proteção automática anti-crash (`0x887A0005`).
+- **🎨 Identidade Visual Exclusiva AetherFork:**
+  - Painel **F9** e Menu **F10** com logo própria **AetherFork**, paleta azul/ciano/esmeralda e **100% traduzidos para Português do Brasil**.
+
+### 🎮 Funções dos Menus & Atalhos no Jogo
+
+| Atalho | Menu / Recurso | O que você controla |
 |---|---|---|
-| **AetherMenu** | Spawn de carros, helicópteros, armas, roupas, dinheiro, teleporte, noclip, clima e Mod Shop | **`F4`** *(ou `RB + D-Pad Esq`)* |
-| **AetherPlus & AetherCaos** | Extras exclusivos e eventos de caos dinâmico integrados | Integrado ao **`F4`** |
-| **Homestead** | Compre, venda e mobilie **13 casas e 20 garagens** pelo mapa | **`H`** *(no Menu de Pause)* |
-| **AetherRadio (Spotify)** | Sua rádio personalizada no carro via **Spotify** ou MP3s locais | Roda de Rádio do Carro |
-| **AetherWardrobe** | Editor de corpo, rosto e guarda-roupa com auto-backup de save | **`F5`** |
-| **AetherMandy & AetherSwap** | Jogue com a **Mandy** ou troque Lucia/Jason por outros personagens | **`=`** *(Traje)* / **`F5`** |
-| **AetherMP & Native Controls** | Modo multiplayer experimental e controles nativos de PC | **`F8`** *(MP)* / **`F2`** *(Controles)* |
-| **Runtime VISE + Mods Luau** | **Assalto ao Banco**, **Patrulha de Leonida**, **Carros Voadores**, **Lojas Expandidas**, **Câmera de Garagem**, **Socorro Médico** e **Barras FruitBridge** | **`Insert`** *(ou `RB + D-Pad Esq`)* |
-| **Hot CofVIe** | Suporte pronto para instalação automatizada via VISE no menu `R` | Menu **`R` -> `C`** |
-| **Overlay & Câmera** | Painel de FPS/VRAM, ajustes gráficos em tempo real e 1ª pessoa | **`F9`** / **`F10`** / **`F7`** |
+| **`F4`** *(ou `RB + D-Pad Esq`)* | **AetherMenu + Plus + Caos** | Spawn de veículos, armas, roupas, teleporte, clima, dinheiro, noclip, Mod Shop e eventos dinâmicos. |
+| **`F5`** | **AetherWardrobe / AetherSwap** | Editor de aparência, roupas, troca de protagonistas (Lucia/Jason) e backup automático de save. |
+| **`F7`** | **Câmera em 1ª Pessoa** | Alterna entre 3ª e 1ª pessoa em tempo real (a pé ou em veículos). |
+| **`F8`** | **AetherMP** | Recursos multiplayer experimentais. |
+| **`F9`** | **Painel de Desempenho AetherFork** | Exibe FPS reais, frame time, 1% mín, 0.1% mín, resolução interna/saída e uso de VRAM. |
+| **`F10`** | **Configurações Ao Vivo do Motor** | Menu completo em PT-BR com 7 abas: **Gráficos** (Upscaling, DLSS 5/MFG, Fluidez, Detalhes, Efeitos), **Tela** (Resolução, FPS, HDR), **Controles** (Mouse, Teclado, Direção), **Teclas**, **Controle**, **DualSense** e **Avançado** (Sombras, Iluminação, Água, Texturas, Mundo). |
+| **`Insert`** | **Runtime VISE + Mods Luau** | Gerenciador de mods Luau: **Assalto ao Banco**, **Patrulha de Leonida**, **Carros Voadores**, **Lojas Expandidas**, **Câmera de Garagem**, **Socorro Médico** e **Barras FruitBridge**. |
+| **`H`** *(no Pause)* | **Homestead** | Compre, venda e personalize **13 casas e 20 garagens** pelo mapa. |
+| **`=`** | **AetherMandy** | Alterna o traje da personagem Mandy. |
+| **Rádio do Carro** | **AetherRadio** | Integração com **Spotify** ou arquivos MP3 locais da pasta `runtime/radio_music`. |
 
----
+### 📦 Passo a Passo de Instalação
 
-## 📦 Como Instalar e Jogar (3 Passos)
-
-1. **Baixe fora de pastas na nuvem** (ex.: `C:\Jogos\AetherFork_Unified`):
+1. **Baixe ou clone o projeto** em uma pasta local fora de serviços em nuvem como OneDrive (ex.: `C:\Jogos\GTA6_AetherFork_Unified`):
    ```powershell
-   git clone https://github.com/UrbanEdu19/AetherFork_Unified.git C:\Jogos\AetherFork_Unified
+   git clone https://github.com/UrbanEdu19/AetherFork_Unified.git C:\Jogos\GTA6_AetherFork_Unified
    ```
-2. **Baixe os SDKs obrigatórios (1ª vez)** no PowerShell dentro da pasta:
+2. **Instale os SDKs e runtimes (1ª vez):**
+   Abra o PowerShell na pasta do projeto e execute:
    ```powershell
    powershell -ExecutionPolicy Bypass -File .\scripts\setup-sdks.ps1
    ```
-3. **Abra o `AetherFork.exe`** *(ou `AetherFork.cmd` para modo CLI)*:
-   - Na aba **Sistema & SDKs**, selecione a pasta do `game_scarlett_master.exe` e clique em **Corrigir NVIDIA Shader Heap** (1ª vez em GPUs NVIDIA).
-   - Na aba **Início & Perfis**, escolha seu perfil e clique em **▶ INICIAR JOGO**!
+3. **Configure e inicie pelo `AetherFork.exe`:**
+   - Vá na aba **Sistema & SDKs**, clique em **Procurar Pasta...** e aponte para a pasta onde está o `game_scarlett_master.exe`.
+   - Em placas NVIDIA, clique em **Corrigir NVIDIA Shader Heap (2048 MiB)** na primeira vez.
+   - Escolha seu perfil na aba **Início & Perfis** e clique em **▶ INICIAR JOGO**.
+   - Seus saves ficam armazenados com segurança em `runtime\data\7952987A\storage`.
 
 ---
 
-## ⚠️ Aviso Legal
-Este repositório **não contém nenhum arquivo, asset ou executável do jogo**. É necessário possuir os arquivos do jogo localmente para executar.
+## 🇺🇸 English
+
+### ✨ What's Included in AetherFork Unified?
+
+- **🖥️ Modern GUI Launcher (`AetherFork.exe`) & Advanced CLI (`AetherFork.cmd`):**
+  - 1-click hardware profiles (**RTX 3080 10 GB**, **Series S Smooth**, **Series X Safe**, **Hybrid**, **Laptop 6 GB VRAM**).
+  - Real-time sync with `active_config.json` and `settings.ini`, preserving every tweak made inside the in-game **F10** menu.
+- **🚀 Engine Optimized for Real FPS & Visual Fidelity:**
+  - **DLSS / FSR 3.1 / XeSS 2.0.2**, **16x Anisotropic Filtering**, **Ultra Sun Shadows**, **Full Reflections**, **Frame Pacing**, **NVIDIA Reflex**, and **Windows 11 Anti-EcoQoS**.
+  - **Native DLSS 5 / Neural Rendering (MFG Style):** runs directly inside the game without external apps, supporting `nvngx_dlssnr.dll` and a built-in high-contrast/micro-detail shader (`20%` to `300%`, `Natural`, `Standard`, and `Cinematic` styles).
+  - **CPU/GPU Optimizations:** `LARP_CULL_FIRST=1`, shared texture upload arenas (`LARP_UPLOAD_ARENA_SHARED=1`), asynchronous texture residency (`LARP_ASYNC_RESIDENT=1`), and automatic anti-crash protection (`0x887A0005`).
+
+### 🎮 In-Game Menus & Hotkeys
+
+| Hotkey | Menu / Feature | Description |
+|---|---|---|
+| **`F4`** *(or `RB + D-Pad Left`)* | **AetherMenu + Plus + Caos** | Vehicle/weapon spawner, outfits, teleport, weather, money, noclip, Mod Shop, and chaos events. |
+| **`F5`** | **AetherWardrobe / AetherSwap** | Character & outfit editor, protagonist swap (Lucia/Jason), and automatic save backup. |
+| **`F7`** | **First-Person Camera** | Toggle 1st-person view on foot or in vehicles. |
+| **`F8`** | **AetherMP** | Experimental multiplayer features. |
+| **`F9`** | **AetherFork Performance Overlay** | Shows real FPS, frame time graph, 1% / 0.1% lows, render/output resolution, and VRAM usage. |
+| **`F10`** | **Live Engine Settings** | 7 tabs (**Graphics**, **Display**, **Controls**, **Key Bindings**, **Controller**, **DualSense**, **Advanced** — Shadows, Lighting, Water, Textures, World). |
+| **`Insert`** | **VISE Runtime + Luau Mods** | **Bank Heist**, **Leonida Patrol**, **Flying Cars**, **Extended Shops**, **Garage Lens**, **Help Me**, and **FruitBridge Bars**. |
+| **`H`** *(in Pause)* | **Homestead** | Buy, sell, and furnish **13 houses & 20 garages**. |
+| **Car Radio** | **AetherRadio** | **Spotify** integration or local MP3 playback from `runtime/radio_music`. |
+
+### 📦 Installation Guide (3 Steps)
+
+1. **Clone or extract** to a local folder outside cloud-synced folders (e.g., `C:\Games\GTA6_AetherFork_Unified`):
+   ```powershell
+   git clone https://github.com/UrbanEdu19/AetherFork_Unified.git C:\Games\GTA6_AetherFork_Unified
+   ```
+2. **Download required SDKs & runtimes (first time):**
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\scripts\setup-sdks.ps1
+   ```
+3. **Launch `AetherFork.exe`:**
+   - Open **Sistema & SDKs**, browse to your folder containing `game_scarlett_master.exe`.
+   - On NVIDIA GPUs, click **Corrigir NVIDIA Shader Heap (2048 MiB)** once.
+   - Pick a profile on **Início & Perfis** and click **▶ INICIAR JOGO**.
+
+---
+
+## ⚠️ Aviso Legal / Legal Notice
+Este repositório **não contém nenhum arquivo, asset ou executável do jogo**. É necessário possuir os arquivos do jogo localmente.  
+This repository **does not contain any game files, assets, or game executables**. You must own and provide the game files locally.

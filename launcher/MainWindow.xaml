@@ -183,59 +183,107 @@
 
                     <!-- ABA 2: VIDEO & GRAFICOS -->
                     <ScrollViewer x:Name="PageVideo" Grid.Row="0" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
-                        <Border Style="{StaticResource CardBorderStyle}">
-                            <StackPanel>
-                                <TextBlock Text="CONFIGURAÇÕES DE VÍDEO &amp; GRÁFICOS" FontSize="14" FontWeight="Black" Foreground="{StaticResource BrushCyan}" Margin="0,0,0,16" />
-                                <UniformGrid Columns="2">
-                                    <StackPanel Margin="0,0,12,12">
-                                        <TextBlock Text="Console Base" FontSize="12.5" Foreground="{StaticResource BrushMuted}" Margin="0,0,0,5" />
-                                        <ComboBox x:Name="CmbConsole" SelectionChanged="AnySetting_Changed" />
-                                    </StackPanel>
-                                    <StackPanel Margin="12,0,0,12">
-                                        <TextBlock Text="Resolução de Saída" FontSize="12.5" Foreground="{StaticResource BrushMuted}" Margin="0,0,0,5" />
-                                        <ComboBox x:Name="CmbResolution" SelectionChanged="AnySetting_Changed" />
-                                    </StackPanel>
-                                    <StackPanel Margin="0,0,12,12">
-                                        <TextBlock Text="Upscaler" FontSize="12.5" Foreground="{StaticResource BrushMuted}" Margin="0,0,0,5" />
-                                        <ComboBox x:Name="CmbUpscaler" SelectionChanged="AnySetting_Changed" />
-                                    </StackPanel>
-                                    <StackPanel Margin="12,0,0,12">
-                                        <TextBlock Text="Modo / Escala Interna" FontSize="12.5" Foreground="{StaticResource BrushMuted}" Margin="0,0,0,5" />
-                                        <ComboBox x:Name="CmbUpscalerMode" SelectionChanged="AnySetting_Changed" />
-                                    </StackPanel>
-                                    <StackPanel Margin="0,0,12,12">
-                                        <TextBlock Text="Preset DLSS" FontSize="12.5" Foreground="{StaticResource BrushMuted}" Margin="0,0,0,5" />
-                                        <ComboBox x:Name="CmbDlssPreset" SelectionChanged="AnySetting_Changed" />
-                                    </StackPanel>
-                                    <StackPanel Margin="12,0,0,12">
-                                        <TextBlock Text="Ray Reconstruction" FontSize="12.5" Foreground="{StaticResource BrushMuted}" Margin="0,0,0,5" />
-                                        <ComboBox x:Name="CmbRayReconstruction" SelectionChanged="AnySetting_Changed" />
-                                    </StackPanel>
-                                    <StackPanel Margin="0,0,12,12">
-                                        <TextBlock Text="Geração de Quadros (FG)" FontSize="12.5" Foreground="{StaticResource BrushMuted}" Margin="0,0,0,5" />
-                                        <ComboBox x:Name="CmbFrameGeneration" SelectionChanged="AnySetting_Changed" />
-                                    </StackPanel>
-                                    <StackPanel Margin="12,0,0,12">
-                                        <TextBlock Text="Limite de FPS" FontSize="12.5" Foreground="{StaticResource BrushMuted}" Margin="0,0,0,5" />
-                                        <ComboBox x:Name="CmbFrameRate" SelectionChanged="AnySetting_Changed" />
-                                    </StackPanel>
-                                    <StackPanel Margin="0,0,12,12">
-                                        <TextBlock Text="Painel de Desempenho (F9)" FontSize="12.5" Foreground="{StaticResource BrushMuted}" Margin="0,0,0,5" />
-                                        <ComboBox x:Name="CmbPerfOverlay" SelectionChanged="AnySetting_Changed" />
-                                    </StackPanel>
-                                    <StackPanel Margin="12,0,0,12">
-                                        <TextBlock Text="Densidade Pedestres / Tráfego" FontSize="12.5" Foreground="{StaticResource BrushMuted}" Margin="0,0,0,5" />
-                                        <ComboBox x:Name="CmbCrowdDensity" SelectionChanged="AnySetting_Changed" />
-                                    </StackPanel>
-                                </UniformGrid>
-                                <Separator Background="{StaticResource BrushBorder}" Margin="0,10,0,14" />
-                                <UniformGrid Columns="3">
-                                    <CheckBox x:Name="ChkBorderless" Content="Sem Bordas (Borderless)" Margin="0,0,10,8" Checked="AnySetting_Changed" Unchecked="AnySetting_Changed" />
-                                    <CheckBox x:Name="ChkHdr" Content="HDR10" Margin="5,0,5,8" Checked="AnySetting_Changed" Unchecked="AnySetting_Changed" />
-                                    <CheckBox x:Name="ChkFirstPerson" Content="Iniciar em 1ª Pessoa" Margin="10,0,0,8" Checked="AnySetting_Changed" Unchecked="AnySetting_Changed" />
-                                </UniformGrid>
-                            </StackPanel>
-                        </Border>
+                        <StackPanel>
+                            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14">
+                                <StackPanel>
+                                    <DockPanel Margin="0,0,0,14">
+                                        <Border DockPanel.Dock="Right" Background="#070B16CC" BorderBrush="#22D3EE55" BorderThickness="1" CornerRadius="6" Padding="10,4" VerticalAlignment="Center">
+                                            <TextBlock x:Name="TxtDlssNrStatus" Text="Verificando nvngx_dlssnr.dll..." FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource BrushCyan}" />
+                                        </Border>
+                                        <TextBlock Text="AUMENTO DE RESOLUÇÃO (UPSCALING &amp; DLSS 5)" FontSize="14" FontWeight="Black" Foreground="{StaticResource BrushCyan}" VerticalAlignment="Center" />
+                                    </DockPanel>
+                                    <UniformGrid Columns="2">
+                                        <StackPanel Margin="0,0,12,12">
+                                            <TextBlock Text="Console Base" FontSize="12.5" Foreground="{StaticResource BrushMuted}" Margin="0,0,0,5" />
+                                            <ComboBox x:Name="CmbConsole" SelectionChanged="AnySetting_Changed" />
+                                        </StackPanel>
+                                        <StackPanel Margin="12,0,0,12">
+                                            <TextBlock Text="Resolução de Saída" FontSize="12.5" Foreground="{StaticResource BrushMuted}" Margin="0,0,0,5" />
+                                            <ComboBox x:Name="CmbResolution" SelectionChanged="AnySetting_Changed" />
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,12,12">
+                                            <TextBlock Text="Upscaler" FontSize="12.5" Foreground="{StaticResource BrushMuted}" Margin="0,0,0,5" />
+                                            <ComboBox x:Name="CmbUpscaler" SelectionChanged="AnySetting_Changed" />
+                                        </StackPanel>
+                                        <StackPanel Margin="12,0,0,12">
+                                            <TextBlock Text="Modo / Escala Interna" FontSize="12.5" Foreground="{StaticResource BrushMuted}" Margin="0,0,0,5" />
+                                            <ComboBox x:Name="CmbUpscalerMode" SelectionChanged="AnySetting_Changed" />
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,12,12">
+                                            <TextBlock Text="Preset DLSS (Modelo de IA)" FontSize="12.5" Foreground="{StaticResource BrushMuted}" Margin="0,0,0,5" />
+                                            <ComboBox x:Name="CmbDlssPreset" SelectionChanged="AnySetting_Changed" />
+                                        </StackPanel>
+                                        <StackPanel Margin="12,0,0,12">
+                                            <TextBlock Text="Ray Reconstruction (DLSSNR)" FontSize="12.5" Foreground="{StaticResource BrushMuted}" Margin="0,0,0,5" />
+                                            <ComboBox x:Name="CmbRayReconstruction" SelectionChanged="AnySetting_Changed" />
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,12,12">
+                                            <TextBlock Text="Filtro de Nitidez (Sharpener)" FontSize="12.5" Foreground="{StaticResource BrushMuted}" Margin="0,0,0,5" />
+                                            <ComboBox x:Name="CmbUpscalerSharpener" SelectionChanged="AnySetting_Changed" />
+                                        </StackPanel>
+                                        <StackPanel Margin="12,0,0,12" VerticalAlignment="Bottom">
+                                            <CheckBox x:Name="ChkDlssInt8" Content="DLSS INT8 (Aceleração RTX 20/30)" Margin="0,0,0,6" Checked="AnySetting_Changed" Unchecked="AnySetting_Changed" />
+                                        </StackPanel>
+                                    </UniformGrid>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14">
+                                <StackPanel>
+                                    <TextBlock Text="GERAÇÃO DE QUADROS (FRAME GENERATION / MFG)" FontSize="14" FontWeight="Black" Foreground="{StaticResource BrushPink}" Margin="0,0,0,14" />
+                                    <UniformGrid Columns="3">
+                                        <StackPanel Margin="0,0,10,12">
+                                            <TextBlock Text="Gerador (DLSS / XeSS / FSR)" FontSize="12.5" Foreground="{StaticResource BrushMuted}" Margin="0,0,0,5" />
+                                            <ComboBox x:Name="CmbFrameGenerator" SelectionChanged="AnySetting_Changed" />
+                                        </StackPanel>
+                                        <StackPanel Margin="5,0,5,12">
+                                            <TextBlock Text="Multiplicador (2x / 3x / 4x)" FontSize="12.5" Foreground="{StaticResource BrushMuted}" Margin="0,0,0,5" />
+                                            <ComboBox x:Name="CmbFrameGeneration" SelectionChanged="AnySetting_Changed" />
+                                        </StackPanel>
+                                        <StackPanel Margin="10,0,0,12">
+                                            <TextBlock Text="Backend FG" FontSize="12.5" Foreground="{StaticResource BrushMuted}" Margin="0,0,0,5" />
+                                            <ComboBox x:Name="CmbFgBackend" SelectionChanged="AnySetting_Changed" />
+                                        </StackPanel>
+                                    </UniformGrid>
+                                    <UniformGrid Columns="3" Margin="0,2,0,0">
+                                        <CheckBox x:Name="ChkMfgUnlocker" Content="MFG Unlocker (RTX 40+/50+)" Margin="0,0,10,8" Checked="AnySetting_Changed" Unchecked="AnySetting_Changed" />
+                                        <CheckBox x:Name="ChkFgPaceMade" Content="Ritmo Constante (Frame Pacing)" Margin="5,0,5,8" Checked="AnySetting_Changed" Unchecked="AnySetting_Changed" />
+                                        <CheckBox x:Name="ChkReflexSleep" Content="Baixa Latência (Reflex Sleep)" Margin="10,0,0,8" Checked="AnySetting_Changed" Unchecked="AnySetting_Changed" />
+                                        <CheckBox x:Name="ChkFrameWarp" Content="Reflex 2 Frame Warp" Margin="0,0,10,4" Checked="AnySetting_Changed" Unchecked="AnySetting_Changed" />
+                                        <CheckBox x:Name="ChkFgHudless" Content="FG HUDLess (Sem Artefatos UI)" Margin="5,0,5,4" Checked="AnySetting_Changed" Unchecked="AnySetting_Changed" />
+                                        <CheckBox x:Name="ChkFrameCatchUp" Content="Frame Catch-Up" Margin="10,0,0,4" Checked="AnySetting_Changed" Unchecked="AnySetting_Changed" />
+                                    </UniformGrid>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource CardBorderStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="AJUSTES RÁPIDOS (DISPLAY, FPS &amp; OVERLAY F9)" FontSize="14" FontWeight="Black" Foreground="{StaticResource BrushGold}" Margin="0,0,0,14" />
+                                    <UniformGrid Columns="3">
+                                        <StackPanel Margin="0,0,10,12">
+                                            <TextBlock Text="Limite de FPS" FontSize="12.5" Foreground="{StaticResource BrushMuted}" Margin="0,0,0,5" />
+                                            <ComboBox x:Name="CmbFrameRate" SelectionChanged="AnySetting_Changed" />
+                                        </StackPanel>
+                                        <StackPanel Margin="5,0,5,12">
+                                            <TextBlock Text="Contador de FPS / Painel (F9)" FontSize="12.5" Foreground="{StaticResource BrushMuted}" Margin="0,0,0,5" />
+                                            <ComboBox x:Name="CmbPerfOverlay" SelectionChanged="AnySetting_Changed" />
+                                        </StackPanel>
+                                        <StackPanel Margin="10,0,0,12">
+                                            <TextBlock Text="Densidade Pedestres / Tráfego" FontSize="12.5" Foreground="{StaticResource BrushMuted}" Margin="0,0,0,5" />
+                                            <ComboBox x:Name="CmbCrowdDensity" SelectionChanged="AnySetting_Changed" />
+                                        </StackPanel>
+                                    </UniformGrid>
+                                    <UniformGrid Columns="3">
+                                        <CheckBox x:Name="ChkTearing" Content="VRR / Allow Tearing" Margin="0,0,10,8" Checked="AnySetting_Changed" Unchecked="AnySetting_Changed" />
+                                        <CheckBox x:Name="ChkHdr" Content="HDR10" Margin="5,0,5,8" Checked="AnySetting_Changed" Unchecked="AnySetting_Changed" />
+                                        <CheckBox x:Name="ChkVsync" Content="Limitar à Taxa (VSync)" Margin="10,0,0,8" Checked="AnySetting_Changed" Unchecked="AnySetting_Changed" />
+                                        <CheckBox x:Name="ChkBorderless" Content="Sem Bordas (Borderless)" Margin="0,0,10,4" Checked="AnySetting_Changed" Unchecked="AnySetting_Changed" />
+                                        <CheckBox x:Name="ChkFlipRebase" Content="Flip Rebase" Margin="5,0,5,4" Checked="AnySetting_Changed" Unchecked="AnySetting_Changed" />
+                                        <CheckBox x:Name="ChkFirstPerson" Content="Iniciar em 1ª Pessoa (F7)" Margin="10,0,0,4" Checked="AnySetting_Changed" Unchecked="AnySetting_Changed" />
+                                    </UniformGrid>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
                     </ScrollViewer>
 
                     <!-- ABA 3: MEMORIA & FLUIDEZ -->

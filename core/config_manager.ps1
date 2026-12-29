@@ -208,23 +208,38 @@ function Sync-AetherSettingsIni {
         $upscalerModeIni = "balanced"
     }
 
-    # Preserva quaisquer overrides customizados da secao [untested] ja salvos pelo menu F10
+    # Preserva quaisquer overrides customizados das secoes [picture], [untested] e [controller] ja salvos pelo menu F10
+    $preservedPicture = @()
     $preservedUntested = @()
+    $preservedController = @()
+    $pictureManagedKeys = @(
+        "resolution", "display_mode", "hdr", "hdr_peak_brightness", "hdr_black_level",
+        "hdr_brightness", "hdr_paper_white", "frame_rate", "upscaler", "upscaler_mode",
+        "upscaler_sharpening", "upscaler_sharpener", "ray_reconstruction", "frame_generation",
+        "frame_generator", "reflex", "texture_detail", "depth_of_field", "first_person",
+        "first_person_fov", "panel_scale", "perf_alerts", "draw_scale", "vignette",
+        "aim_vignette", "dark_edges", "heat_haze", "motion_blur", "gamma", "full_reflections"
+    )
     if (Test-Path -LiteralPath $iniPath) {
-        $inUntested = $false
+        $section = ""
         foreach ($existingLine in (Get-Content -LiteralPath $iniPath -ErrorAction SilentlyContinue)) {
             $trim = $existingLine.Trim()
-            if ($trim -match "^\[untested\]$") {
-                $inUntested = $true
+            if ($trim -match "^\[([^\]]+)\]$") {
+                $section = $Matches[1].ToLowerInvariant()
                 continue
             }
-            if ($inUntested -and ($trim -match "^\[")) {
-                $inUntested = $false
-            }
-            if ($inUntested -and $trim -and ($trim -notmatch "^[;#]")) {
+            if (-not $trim -or ($trim -match "^[;#]")) { continue }
+            if ($section -eq "picture" -and ($trim -match "^([^=\s]+)\s*=")) {
+                $key = $Matches[1].ToLowerInvariant()
+                if ($pictureManagedKeys -notcontains $key) {
+                    $preservedPicture += $trim
+                }
+            } elseif ($section -eq "untested") {
                 if ($trim -notmatch "^(directional_shadow_quality|global_illumination_quality|tree_tessellation_enabled)\s*=") {
                     $preservedUntested += $trim
                 }
+            } elseif ($section -eq "controller") {
+                $preservedController += $trim
             }
         }
     }
@@ -261,7 +276,12 @@ function Sync-AetherSettingsIni {
         "heat_haze = $(if ($Config.heat_haze) { 'on' } else { 'off' })",
         "motion_blur = $($Config.motion_blur)",
         "gamma = $($Config.gamma)",
-        "full_reflections = on",
+        "full_reflections = on"
+    )
+    if ($preservedPicture.Count -gt 0) {
+        $lines += $preservedPicture
+    }
+    $lines += @(
         "",
         "[untested]",
         "directional_shadow_quality = $($Config.directional_shadow_quality)",
@@ -270,6 +290,11 @@ function Sync-AetherSettingsIni {
     )
     if ($preservedUntested.Count -gt 0) {
         $lines += $preservedUntested
+    }
+    if ($preservedController.Count -gt 0) {
+        $lines += ""
+        $lines += "[controller]"
+        $lines += $preservedController
     }
     Set-Content -LiteralPath $iniPath -Value ($lines -join "`r`n") -Encoding UTF8
     return $iniPath

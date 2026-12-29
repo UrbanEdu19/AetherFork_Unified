@@ -1,5 +1,6 @@
 # Dados locais, caches, backups e logs de execucao
 backups/
+engine/target/
 launcher/bin/
 launcher/obj/
 docs/DIARIO_MODIFICACOES.md
