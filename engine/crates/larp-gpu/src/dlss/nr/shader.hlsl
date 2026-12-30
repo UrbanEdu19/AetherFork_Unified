@@ -32,11 +32,15 @@ cbuffer Params : register(b0) {
     uint g_work_h;
     float g_white;     // HDR10: the nits that are 1.0 (paper white)
     float g_max_ratio; // HDR10: the most a pixel's light is raised
-    float g_mix;       // strength / blend (0.2 .. 3.0)
-    float g_detail;    // local structure / micro-contrast (0.0 .. 3.0)
-    float g_local_tone;// local contrast / tone pop (0.0 .. 3.0)
+    float g_mix;       // strength / blend (0.2 .. 5.0)
+    float g_detail;    // local structure / micro-contrast (0.0 .. 5.0)
+    float g_local_tone;// local contrast / tone pop (0.0 .. 5.0)
     uint g_style;      // 0 standard, 1 natural, 2 cinematic
     uint g_passes;     // 1..3
+    float g_contrast;  // curve contrast (0.5 .. 5.0)
+    float g_vibrance;  // color vibrance (0.0 .. 5.0)
+    float g_shadows;   // shadow depth / lift (0.0 .. 5.0)
+    float g_clarity;   // midtone clarity / micro-depth (0.0 .. 5.0)
     float g_pad1;
 };
 
@@ -149,13 +153,13 @@ void resolve_pass(uint2 tid) {
             result *= most / now;
         }
     }
-    float mix_k = clamp(g_mix, 0.0, 3.0);
+    float mix_k = clamp(g_mix, 0.0, 5.0);
     if (mix_k < 1.0) {
         result = lerp(before, result, mix_k);
     } else if (mix_k > 1.0) {
-        // Escala de 100% a 300%: extrapola a diferenca neural com compressao suave nos realces.
+        // Escala de 100% a 500%: extrapola a diferenca neural com compressao suave nos realces.
         float3 delta = result - before;
-        float boost = 1.0 + (mix_k - 1.0) * 0.85;
+        float boost = 1.0 + (mix_k - 1.0) * 0.72;
         result = max(before + delta * boost, 0.0);
         if (g_hdr == 0) {
             result = result / (1.0 + max(result - 1.0, 0.0) * 0.65);
@@ -222,38 +226,67 @@ void mfg_enhance_pass(uint2 tid) {
     float ratio = (l_orig > 1e-4) ? clamp(l_boosted / l_orig, 0.55, 1.95) : 1.0;
     float3 res = sharpened * ratio;
 
-    // 3. Curva de estilo neural + riqueza cromatica controlada (g_style: 0=Padrao, 1=Natural, 2=Cinematografico)
+    float contrast_k = clamp(g_contrast, 0.25, 5.0);
+    float vibrance_k = clamp(g_vibrance, 0.0, 5.0);
+    float shadows_k = clamp(g_shadows, 0.0, 5.0);
+    float clarity_k = clamp(g_clarity, 0.0, 5.0);
+
+    // 3. Curva de estilo neural + contraste + profundidade de sombras + vibrance controlada
     float l_res = dot(res, LUMA);
+    // Clareza de medios-tons (separa vegetacao, fios e fachadas sem aumentar serrilhado)
+    if (clarity_k > 1.001 || clarity_k < 0.999) {
+        float mid_mask = smoothstep(0.05, 0.28, l_res) * (1.0 - smoothstep(0.58, 0.92, l_res));
+        float3 mid_detail = res - local_ref;
+        res = max(res + mid_detail * ((clarity_k - 1.0) * 0.26 * mid_mask), 0.0);
+        l_res = dot(res, LUMA);
+    }
+    // Profundidade de sombras: acima de 100% recupera detalhes nas sombras; abaixo de 100% aprofunda o preto
+    if (shadows_k > 1.001 || shadows_k < 0.999) {
+        float shadow_zone = pow(saturate(1.0 - l_res * 2.4), 1.6);
+        float shadow_scale = 1.0 + (shadows_k - 1.0) * 0.22 * shadow_zone;
+        res = max(res * max(shadow_scale, 0.45), 0.0);
+        l_res = dot(res, LUMA);
+    }
+
     float3 chroma = res - float3(l_res, l_res, l_res);
-    // Protecao sutil de tons de pele quando g_pad1 (skin_detail) for controlado
     float max_c = max(res.r, max(res.g, res.b));
     float min_c = min(res.r, min(res.g, res.b));
     float sat_cur = (max_c > 1e-4) ? (max_c - min_c) / max_c : 0.0;
     float vib_weight = 1.0 - sat_cur * 0.45;
+    float skin_guard = (g_pad1 >= 0.0) ? saturate(1.0 - g_pad1 * 0.08) : 1.0;
 
     if (g_style == 0u) {
         // Padrao: contraste nitido de dia, realces vivos e cor equilibrada
-        float3 curved = pow(max(res, 1e-5), 1.07) * 1.05;
+        float gamma_c = clamp(1.07 + (contrast_k - 1.0) * 0.09, 0.85, 1.48);
+        float gain_c = 1.05 + (contrast_k - 1.0) * 0.05;
+        float3 curved = pow(max(res, 1e-5), gamma_c) * gain_c;
         float lc = dot(curved, LUMA);
-        res = lerp(float3(lc, lc, lc), curved, 1.0 + 0.24 * vib_weight);
+        float sat_boost = 1.0 + (0.24 * vibrance_k * vib_weight * skin_guard);
+        res = max(lerp(float3(lc, lc, lc), curved, sat_boost), 0.0);
     } else if (g_style == 2u) {
         // Cinematografico: contraste profundo, sombras encorpadas e atmosfera rica
-        float3 curved = pow(max(res, 1e-5), 1.13) * 1.08;
+        float gamma_c = clamp(1.13 + (contrast_k - 1.0) * 0.10, 0.88, 1.55);
+        float gain_c = 1.08 + (contrast_k - 1.0) * 0.06;
+        float3 curved = pow(max(res, 1e-5), gamma_c) * gain_c;
         float lc = dot(curved, LUMA);
-        res = lerp(float3(lc, lc, lc), curved, 1.0 + 0.34 * vib_weight);
+        float sat_boost = 1.0 + (0.34 * vibrance_k * vib_weight * skin_guard);
+        res = max(lerp(float3(lc, lc, lc), curved, sat_boost), 0.0);
     } else {
         // Natural: fotorealismo limpo com separacao de profundidade e cores naturais vivas
-        float3 curved = pow(max(res, 1e-5), 1.04) * 1.035;
+        float gamma_c = clamp(1.04 + (contrast_k - 1.0) * 0.08, 0.85, 1.42);
+        float gain_c = 1.035 + (contrast_k - 1.0) * 0.04;
+        float3 curved = pow(max(res, 1e-5), gamma_c) * gain_c;
         float lc = dot(curved, LUMA);
-        res = lerp(float3(lc, lc, lc), curved, 1.0 + 0.19 * vib_weight);
+        float sat_boost = 1.0 + (0.19 * vibrance_k * vib_weight * skin_guard);
+        res = max(lerp(float3(lc, lc, lc), curved, sat_boost), 0.0);
     }
 
-    // 4. Forca global (20% .. 300%) com ombro suave para nao estourar brancos a 300%
-    float strength_k = clamp(g_mix, 0.0, 3.0);
+    // 4. Forca global (20% .. 500%) com ombro suave para nao estourar brancos em 500%
+    float strength_k = clamp(g_mix, 0.0, 5.0);
     float3 delta = res - orig;
     res = max(orig + delta * strength_k, 0.0);
     if (g_hdr == 0) {
-        res = res / (1.0 + max(res - 1.0, 0.0) * 0.55);
+        res = res / (1.0 + max(res - 1.0, 0.0) * 0.58);
     }
     res += min(raw_lin, 0.0);
 

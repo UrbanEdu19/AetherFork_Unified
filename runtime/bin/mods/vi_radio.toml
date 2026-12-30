@@ -1,8 +1,8 @@
 ﻿# Gerado automaticamente pelo AetherFork Unified (mods_manager.ps1)
 volume_db = 0
 album_art = true
-continuous_playback = false
-pause_on_start = true
+continuous_playback = true
+pause_on_start = false
 world_radios = false
 controller_skip = true
 auto_update = "off"

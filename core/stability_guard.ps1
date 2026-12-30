@@ -319,6 +319,9 @@ function Start-AetherGame {
     $env:LARP_SUBRENDER_LATE_PRODUCER = "1"
     $env:LARP_COALESCE_SENDS = "1"
     $env:LARP_RT_COMPACT_PREBUILT = if ($Config.rt_compact_prebuilt) { "1" } else { "0" }
+    if (-not $env:RUST_LOG) {
+        $env:RUST_LOG = "info"
+    }
     if ($Config.sync_log) {
         $env:LARP_SYNC_LOG = "1"
     }

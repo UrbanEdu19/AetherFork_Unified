@@ -444,6 +444,10 @@ fn env(s: &Setting) -> Option<(String, f64)> {
         | Target::NeuralRenderingSkinDetail
         | Target::NeuralRenderingAutoMask
         | Target::NeuralRenderingPreset
+        | Target::NeuralRenderingContrast
+        | Target::NeuralRenderingVibrance
+        | Target::NeuralRenderingShadows
+        | Target::NeuralRenderingClarity
         | Target::RainFix
         | Target::StickSensitivity(_)
         | Target::StickCurve(_)
@@ -536,6 +540,10 @@ fn ours(def: &Setting, value: Option<f64>) {
             larp_gpu::dlss::nr::ask_auto_mask(value.map(|v| v != 0.0))
         }
         Target::NeuralRenderingPreset => larp_gpu::dlss::nr::ask_preset(value.map(|v| v as u32)),
+        Target::NeuralRenderingContrast => larp_gpu::dlss::nr::ask_contrast(value),
+        Target::NeuralRenderingVibrance => larp_gpu::dlss::nr::ask_vibrance(value),
+        Target::NeuralRenderingShadows => larp_gpu::dlss::nr::ask_shadows(value),
+        Target::NeuralRenderingClarity => larp_gpu::dlss::nr::ask_clarity(value),
         Target::FrameGenerator => larp_gpu::dlssfg::ask_generator(value.map(|v| v as u32)),
         Target::TextureDetail => larp_gpu::cardmem::ask_texture_drop(value.unwrap_or(0.0) as u32),
         // Read once, with the first sampler and with the device.
@@ -617,7 +625,11 @@ fn ours_status(def: &Setting) -> String {
         | Target::NeuralRenderingLocalTone
         | Target::NeuralRenderingSkinDetail
         | Target::NeuralRenderingAutoMask
-        | Target::NeuralRenderingPreset => larp_gpu::dlss::nr::status(),
+        | Target::NeuralRenderingPreset
+        | Target::NeuralRenderingContrast
+        | Target::NeuralRenderingVibrance
+        | Target::NeuralRenderingShadows
+        | Target::NeuralRenderingClarity => larp_gpu::dlss::nr::status(),
         Target::FrameGenerator => larp_gpu::dlssfg::status(),
         Target::TextureDetail => larp_gpu::cardmem::texture_drop_status(),
         Target::DisplayMode => larp_gpu::display_mode_status(),
@@ -1138,6 +1150,10 @@ unsafe fn get(block: *const u8, target: Target) -> Option<f64> {
             | Target::NeuralRenderingSkinDetail
             | Target::NeuralRenderingAutoMask
             | Target::NeuralRenderingPreset
+            | Target::NeuralRenderingContrast
+            | Target::NeuralRenderingVibrance
+            | Target::NeuralRenderingShadows
+            | Target::NeuralRenderingClarity
             | Target::FrameGeneration
             | Target::FrameGenerator
             | Target::TextureDetail
@@ -1203,6 +1219,10 @@ unsafe fn put(block: *mut u8, target: Target, v: f64) {
             | Target::NeuralRenderingSkinDetail
             | Target::NeuralRenderingAutoMask
             | Target::NeuralRenderingPreset
+            | Target::NeuralRenderingContrast
+            | Target::NeuralRenderingVibrance
+            | Target::NeuralRenderingShadows
+            | Target::NeuralRenderingClarity
             | Target::FrameGeneration
             | Target::FrameGenerator
             | Target::TextureDetail

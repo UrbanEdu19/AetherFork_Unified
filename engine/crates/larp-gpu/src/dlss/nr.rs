@@ -111,6 +111,10 @@ static ASKED_LOCAL_TONE: AtomicU32 = AtomicU32::new(0.0_f32.to_bits());
 static ASKED_SKIN_DETAIL: AtomicU32 = AtomicU32::new((-1.0_f32).to_bits());
 static ASKED_AUTO_MASK: AtomicBool = AtomicBool::new(true);
 static ASKED_PRESET: AtomicU32 = AtomicU32::new(PRESET_AUTO);
+static ASKED_CONTRAST: AtomicU32 = AtomicU32::new(1.0_f32.to_bits());
+static ASKED_VIBRANCE: AtomicU32 = AtomicU32::new(1.0_f32.to_bits());
+static ASKED_SHADOWS: AtomicU32 = AtomicU32::new(1.0_f32.to_bits());
+static ASKED_CLARITY: AtomicU32 = AtomicU32::new(1.0_f32.to_bits());
 static EPOCH: AtomicU64 = AtomicU64::new(0);
 static NEEDS_CLEANUP: AtomicBool = AtomicBool::new(false);
 static GIVEN_UP: OnceLock<String> = OnceLock::new();
@@ -369,8 +373,8 @@ fn style_name(style: u32) -> &'static str {
 }
 
 /// Blend strength between original picture and neural output in linear light.
-/// Values above 1.0 keep full blend (1.0) and boost `DLSSNR.Intensity` up to 3.0.
-pub const STRENGTHS: [f32; 8] = [1.0, 0.8, 0.6, 0.4, 0.2, 1.5, 2.0, 3.0];
+/// Values above 1.0 keep full blend (1.0) and boost `DLSSNR.Intensity` up to 5.0.
+pub const STRENGTHS: [f32; 10] = [1.0, 0.8, 0.6, 0.4, 0.2, 1.5, 2.0, 3.0, 4.0, 5.0];
 
 fn nearest_from(values: &[f32], v: f32) -> f32 {
     let mut best = values[0];
@@ -395,8 +399,8 @@ pub fn strength() -> f32 {
 }
 
 /// `DLSSNR.LocalStructureStrength`: fine surface detail / micro-contrast
-/// enhancement (0.0 to 3.0; skin structure follows automatically at -1.0).
-pub const DETAILS: [f32; 8] = [1.0, 0.75, 0.5, 0.25, 0.0, 1.5, 2.0, 3.0];
+/// enhancement (0.0 to 5.0; skin structure follows automatically at -1.0).
+pub const DETAILS: [f32; 10] = [1.0, 0.75, 0.5, 0.25, 0.0, 1.5, 2.0, 3.0, 4.0, 5.0];
 
 pub fn ask_detail(detail: Option<f64>) {
     let bits = detail
@@ -411,8 +415,8 @@ pub fn detail() -> f32 {
 }
 
 /// `DLSSNR.LocalToneStrength`: local contrast and tone mapping strength
-/// (`0.0` default up to `3.0`), applied live per frame without feature rebuild.
-pub const LOCAL_TONES: [f32; 8] = [0.0, 0.25, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0];
+/// (`0.0` default up to `5.0`), applied live per frame without feature rebuild.
+pub const LOCAL_TONES: [f32; 10] = [0.0, 0.25, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0, 4.0, 5.0];
 
 pub fn ask_local_tone(tone: Option<f64>) {
     let bits = tone
@@ -427,9 +431,9 @@ pub fn local_tone() -> f32 {
 }
 
 /// `DLSSNR.SkinStructureStrength`: negative (`-1.0`, default) lets the model
-/// follow `LocalStructureStrength` automatically; `0.0` to `2.0` sets an
+/// follow `LocalStructureStrength` automatically; `0.0` to `5.0` sets an
 /// explicit live per-frame override for character skin detail.
-pub const SKIN_DETAILS: [f32; 7] = [0.0, 0.25, 0.5, 0.75, 1.0, 1.5, 2.0];
+pub const SKIN_DETAILS: [f32; 9] = [0.0, 0.25, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0, 5.0];
 
 pub fn ask_skin_detail(skin: Option<f64>) {
     let value = match skin.filter(|v| v.is_finite()) {
@@ -441,6 +445,66 @@ pub fn ask_skin_detail(skin: Option<f64>) {
 
 pub fn skin_detail() -> f32 {
     f32::from_bits(ASKED_SKIN_DETAIL.load(Relaxed))
+}
+
+/// Curve contrast multiplier (0.5 to 5.0), applied live per frame.
+pub const CONTRASTS: [f32; 9] = [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 3.0, 4.0, 5.0];
+
+pub fn ask_contrast(value: Option<f64>) {
+    let bits = value
+        .filter(|v| v.is_finite())
+        .map_or(1.0, |v| nearest_from(&CONTRASTS, v as f32))
+        .to_bits();
+    ASKED_CONTRAST.store(bits, Relaxed);
+}
+
+pub fn contrast() -> f32 {
+    f32::from_bits(ASKED_CONTRAST.load(Relaxed))
+}
+
+/// Controlled color vibrance (0.0 to 5.0), applied live per frame.
+pub const VIBRANCES: [f32; 9] = [0.0, 0.5, 1.0, 1.25, 1.5, 2.0, 3.0, 4.0, 5.0];
+
+pub fn ask_vibrance(value: Option<f64>) {
+    let bits = value
+        .filter(|v| v.is_finite())
+        .map_or(1.0, |v| nearest_from(&VIBRANCES, v as f32))
+        .to_bits();
+    ASKED_VIBRANCE.store(bits, Relaxed);
+}
+
+pub fn vibrance() -> f32 {
+    f32::from_bits(ASKED_VIBRANCE.load(Relaxed))
+}
+
+/// Shadow depth / detail recovery (0.0 to 5.0), applied live per frame.
+pub const SHADOW_BOOSTS: [f32; 9] = [0.0, 0.5, 1.0, 1.25, 1.5, 2.0, 3.0, 4.0, 5.0];
+
+pub fn ask_shadows(value: Option<f64>) {
+    let bits = value
+        .filter(|v| v.is_finite())
+        .map_or(1.0, |v| nearest_from(&SHADOW_BOOSTS, v as f32))
+        .to_bits();
+    ASKED_SHADOWS.store(bits, Relaxed);
+}
+
+pub fn shadows() -> f32 {
+    f32::from_bits(ASKED_SHADOWS.load(Relaxed))
+}
+
+/// Midtone clarity and separation (0.0 to 5.0), applied live per frame.
+pub const CLARITIES: [f32; 9] = [0.0, 0.5, 1.0, 1.25, 1.5, 2.0, 3.0, 4.0, 5.0];
+
+pub fn ask_clarity(value: Option<f64>) {
+    let bits = value
+        .filter(|v| v.is_finite())
+        .map_or(1.0, |v| nearest_from(&CLARITIES, v as f32))
+        .to_bits();
+    ASKED_CLARITY.store(bits, Relaxed);
+}
+
+pub fn clarity() -> f32 {
+    f32::from_bits(ASKED_CLARITY.load(Relaxed))
 }
 
 /// `DLSSNR.UseAutoMask`: automatic character/foreground masking (`true` by
@@ -659,7 +723,7 @@ fn format_active_status(
         scale_name(applied_scale),
         style_name(active_style),
         preset_name(active_preset),
-        active_strength.clamp(0.0, 3.0) * 100.0,
+        active_strength.clamp(0.0, 5.0) * 100.0,
     )
 }
 
@@ -1055,11 +1119,15 @@ struct Constants {
     local_tone: f32,
     style: u32,
     passes: u32,
+    contrast: f32,
+    vibrance: f32,
+    shadows: f32,
+    clarity: f32,
     pad: f32,
 }
 
 const CONSTANT_WORDS: u32 = (size_of::<Constants>() / 4) as u32;
-const _: () = assert!(CONSTANT_WORDS == 16);
+const _: () = assert!(CONSTANT_WORDS == 20);
 
 /// Descriptors a frame takes: three views read and one written, for each
 /// of the two passes.
@@ -2102,7 +2170,11 @@ fn present_mfg_shader(
         local_tone: local_tone(),
         style: style(),
         passes: passes(),
-        pad: 0.0,
+        contrast: contrast(),
+        vibrance: vibrance(),
+        shadows: shadows(),
+        clarity: clarity(),
+        pad: skin_detail(),
     };
     let picture_view = Some((&shown.texture, kind.view));
     let ran = s.run(host, |list| {
@@ -2463,12 +2535,16 @@ fn evaluate(
         work,
         white: crate::hdr::scene_paper_white(),
         max_ratio: MAX_RATIO,
-        mix: strength().min(1.0),
+        mix: strength(),
         detail: detail(),
         local_tone: local_tone(),
         style: style(),
         passes: passes(),
-        pad: 0.0,
+        contrast: contrast(),
+        vibrance: vibrance(),
+        shadows: shadows(),
+        clarity: clarity(),
+        pad: skin_detail(),
     };
     // Each frame's descriptors in a slot of the ring of its own.
     let slot = (next % u64::from(VIEW_RING)) as u32 * VIEWS_PER_FRAME;
@@ -3183,7 +3259,9 @@ mod tests {
         ask_local_tone(Some(1.5));
         assert_eq!(local_tone(), 1.5);
         ask_local_tone(Some(4.0));
-        assert_eq!(local_tone(), 3.0);
+        assert_eq!(local_tone(), 4.0);
+        ask_local_tone(Some(6.0));
+        assert_eq!(local_tone(), 5.0);
         ask_local_tone(Some(-0.5));
         assert_eq!(local_tone(), 0.0);
         ask_local_tone(Some(f64::NAN));
@@ -3196,7 +3274,9 @@ mod tests {
         ask_skin_detail(Some(1.5));
         assert_eq!(skin_detail(), 1.5);
         ask_skin_detail(Some(3.0));
-        assert_eq!(skin_detail(), 2.0);
+        assert_eq!(skin_detail(), 3.0);
+        ask_skin_detail(Some(6.0));
+        assert_eq!(skin_detail(), 5.0);
         ask_skin_detail(Some(0.0));
         assert_eq!(skin_detail(), 0.0);
         ask_skin_detail(Some(-0.2));

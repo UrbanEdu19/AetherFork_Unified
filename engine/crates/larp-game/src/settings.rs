@@ -83,6 +83,14 @@ pub enum Target {
     NeuralRenderingAutoMask,
     /// DLSS 5 model preset (`larp_gpu::dlss::nr::ask_preset`): 0 auto, 1 A, 2 B.
     NeuralRenderingPreset,
+    /// DLSS 5 curve contrast (`larp_gpu::dlss::nr::ask_contrast`): 0.5 to 5.0.
+    NeuralRenderingContrast,
+    /// DLSS 5 controlled vibrance (`larp_gpu::dlss::nr::ask_vibrance`): 0.0 to 5.0.
+    NeuralRenderingVibrance,
+    /// DLSS 5 shadow depth/recovery (`larp_gpu::dlss::nr::ask_shadows`): 0.0 to 5.0.
+    NeuralRenderingShadows,
+    /// DLSS 5 midtone clarity (`larp_gpu::dlss::nr::ask_clarity`): 0.0 to 5.0.
+    NeuralRenderingClarity,
     /// The pictures frame generation makes to each of the title's frames
     /// (`larp_gpu::dlssfg`): 0 none, 1 to 3.
     FrameGeneration,
@@ -184,6 +192,10 @@ impl Target {
             Target::NeuralRenderingSkinDetail => Some("auto"),
             Target::NeuralRenderingAutoMask => Some("on"),
             Target::NeuralRenderingPreset => Some("auto"),
+            Target::NeuralRenderingContrast => Some("100%"),
+            Target::NeuralRenderingVibrance => Some("100%"),
+            Target::NeuralRenderingShadows => Some("100%"),
+            Target::NeuralRenderingClarity => Some("100%"),
             Target::Sharpener => Some("rcas"),
             Target::Reflex => Some("on"),
             Target::AntiLag => Some("off"),
@@ -274,6 +286,10 @@ impl Target {
             | Target::NeuralRenderingSkinDetail
             | Target::NeuralRenderingAutoMask
             | Target::NeuralRenderingPreset
+            | Target::NeuralRenderingContrast
+            | Target::NeuralRenderingVibrance
+            | Target::NeuralRenderingShadows
+            | Target::NeuralRenderingClarity
             | Target::FrameGeneration
             | Target::FrameGenerator
             | Target::TextureDetail
@@ -1238,9 +1254,9 @@ pub const SETTINGS: &[Setting] = &[
         key: "neural_rendering_strength",
         page: Page::Picture,
         label: "Neural Rendering — força",
-        about: "Intensidade global do efeito (20% a 300%). Acima de 100% entrega o visual forte estilo MFG.",
+        about: "Intensidade global do efeito (20% a 500%). Acima de 100% entrega o visual forte estilo MFG.",
         target: Target::NeuralRenderingStrength,
-        choices: &[c("100%", 1.0), c("80%", 0.8), c("60%", 0.6), c("40%", 0.4), c("20%", 0.2), c("150%", 1.5), c("200%", 2.0), c("300%", 3.0)],
+        choices: &[c("100%", 1.0), c("80%", 0.8), c("60%", 0.6), c("40%", 0.4), c("20%", 0.2), c("150%", 1.5), c("200%", 2.0), c("300%", 3.0), c("400%", 4.0), c("500%", 5.0)],
         when: When::Now,
         env: None,
     },
@@ -1248,9 +1264,9 @@ pub const SETTINGS: &[Setting] = &[
         key: "neural_rendering_detail",
         page: Page::Picture,
         label: "Neural Rendering — detalhe",
-        about: "Micro-contraste e nitidez de superfície (0% a 300%). Atualiza em tempo real.",
+        about: "Micro-contraste e nitidez de superfície (0% a 500%). Atualiza em tempo real.",
         target: Target::NeuralRenderingDetail,
-        choices: &[c("100%", 1.0), c("75%", 0.75), c("50%", 0.5), c("25%", 0.25), c("0%", 0.0), c("150%", 1.5), c("200%", 2.0), c("300%", 3.0)],
+        choices: &[c("100%", 1.0), c("75%", 0.75), c("50%", 0.5), c("25%", 0.25), c("0%", 0.0), c("150%", 1.5), c("200%", 2.0), c("300%", 3.0), c("400%", 4.0), c("500%", 5.0)],
         when: When::Now,
         env: None,
     },
@@ -1258,9 +1274,9 @@ pub const SETTINGS: &[Setting] = &[
         key: "neural_rendering_local_tone",
         page: Page::Picture,
         label: "Neural Rendering — tom local",
-        about: "Contraste local e profundidade entre luz e sombra (0% a 300%). Atualiza em tempo real.",
+        about: "Contraste local e profundidade entre luz e sombra (0% a 500%). Atualiza em tempo real.",
         target: Target::NeuralRenderingLocalTone,
-        choices: &[c("0%", 0.0), c("25%", 0.25), c("50%", 0.5), c("75%", 0.75), c("100%", 1.0), c("150%", 1.5), c("200%", 2.0), c("300%", 3.0)],
+        choices: &[c("0%", 0.0), c("25%", 0.25), c("50%", 0.5), c("75%", 0.75), c("100%", 1.0), c("150%", 1.5), c("200%", 2.0), c("300%", 3.0), c("400%", 4.0), c("500%", 5.0)],
         when: When::Now,
         env: None,
     },
@@ -1268,9 +1284,49 @@ pub const SETTINGS: &[Setting] = &[
         key: "neural_rendering_skin_detail",
         page: Page::Picture,
         label: "Neural Rendering — pele",
-        about: "Detalhamento de pele dos personagens (Auto ou 0% a 200%). Atualiza em tempo real.",
+        about: "Detalhamento de pele dos personagens (Auto ou 0% a 500%). Atualiza em tempo real.",
         target: Target::NeuralRenderingSkinDetail,
-        choices: &[c("auto", -1.0), c("0%", 0.0), c("25%", 0.25), c("50%", 0.5), c("75%", 0.75), c("100%", 1.0), c("150%", 1.5), c("200%", 2.0)],
+        choices: &[c("auto", -1.0), c("0%", 0.0), c("25%", 0.25), c("50%", 0.5), c("75%", 0.75), c("100%", 1.0), c("150%", 1.5), c("200%", 2.0), c("300%", 3.0), c("500%", 5.0)],
+        when: When::Now,
+        env: None,
+    },
+    Setting {
+        key: "neural_rendering_contrast",
+        page: Page::Picture,
+        label: "Neural Rendering — contraste",
+        about: "Contraste neural de curva entre realces e áreas escuras (50% a 500%). Atualiza em tempo real.",
+        target: Target::NeuralRenderingContrast,
+        choices: &[c("50%", 0.5), c("75%", 0.75), c("100%", 1.0), c("125%", 1.25), c("150%", 1.5), c("200%", 2.0), c("300%", 3.0), c("400%", 4.0), c("500%", 5.0)],
+        when: When::Now,
+        env: None,
+    },
+    Setting {
+        key: "neural_rendering_vibrance",
+        page: Page::Picture,
+        label: "Neural Rendering — vibração",
+        about: "Riqueza de cores protegendo tons de pele e evitando saturação artificial (0% a 500%).",
+        target: Target::NeuralRenderingVibrance,
+        choices: &[c("0%", 0.0), c("50%", 0.5), c("100%", 1.0), c("125%", 1.25), c("150%", 1.5), c("200%", 2.0), c("300%", 3.0), c("400%", 4.0), c("500%", 5.0)],
+        when: When::Now,
+        env: None,
+    },
+    Setting {
+        key: "neural_rendering_shadows",
+        page: Page::Picture,
+        label: "Neural Rendering — sombras",
+        about: "Profundidade ou recuperação de detalhes em áreas escuras (0% a 500%). Atualiza em tempo real.",
+        target: Target::NeuralRenderingShadows,
+        choices: &[c("0%", 0.0), c("50%", 0.5), c("100%", 1.0), c("125%", 1.25), c("150%", 1.5), c("200%", 2.0), c("300%", 3.0), c("400%", 4.0), c("500%", 5.0)],
+        when: When::Now,
+        env: None,
+    },
+    Setting {
+        key: "neural_rendering_clarity",
+        page: Page::Picture,
+        label: "Neural Rendering — clareza",
+        about: "Separação de médios-tons para vegetação, fios e fachadas sem serrilhar (0% a 500%).",
+        target: Target::NeuralRenderingClarity,
+        choices: &[c("0%", 0.0), c("50%", 0.5), c("100%", 1.0), c("125%", 1.25), c("150%", 1.5), c("200%", 2.0), c("300%", 3.0), c("400%", 4.0), c("500%", 5.0)],
         when: When::Now,
         env: None,
     },

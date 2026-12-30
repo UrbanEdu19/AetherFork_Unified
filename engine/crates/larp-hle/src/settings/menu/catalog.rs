@@ -474,17 +474,29 @@ options! {
             "Natural mantém cores originais; Standard e Cinematic aumentam contraste, profundidade e vivacidade.")
             .when(|v| v("neural_rendering") > 0.0),
         "neural_rendering_strength" => row("Neural Rendering: força",
-            "Intensidade global (20% a 300%). Acima de 100% entrega o visual forte estilo MFG.")
+            "Intensidade global (20% a 500%). Acima de 100% entrega o visual forte estilo MFG.")
             .slider().when(|v| v("neural_rendering") > 0.0),
         "neural_rendering_detail" => row("Neural Rendering: detalhe",
-            "Micro-contraste e nitidez de superfície (0% a 300%). Atualiza em tempo real.")
+            "Micro-contraste e nitidez de superfície (0% a 500%). Atualiza em tempo real.")
             .slider().when(|v| v("neural_rendering") > 0.0),
         "neural_rendering_local_tone" => row("Neural Rendering: tom local",
-            "Contraste local e profundidade entre luz e sombra (0% a 300%). Atualiza em tempo real.")
+            "Contraste local e profundidade entre luz e sombra (0% a 500%). Atualiza em tempo real.")
             .slider().when(|v| v("neural_rendering") > 0.0),
         "neural_rendering_skin_detail" => row("Neural Rendering: pele",
-            "Detalhamento de pele dos personagens (Auto ou 0% a 200%). Atualiza em tempo real.")
+            "Detalhamento de pele dos personagens (Auto ou 0% a 500%). Atualiza em tempo real.")
             .when(|v| v("neural_rendering") > 0.0),
+        "neural_rendering_contrast" => row("Neural Rendering: contraste",
+            "Curva de contraste neural entre luz e sombra (0% a 300%). Atualiza em tempo real.")
+            .slider().when(|v| v("neural_rendering") > 0.0),
+        "neural_rendering_vibrance" => row("Neural Rendering: vivacidade",
+            "Saturação inteligente estilo MFG sem estourar cores (0% a 300%). Atualiza em tempo real.")
+            .slider().when(|v| v("neural_rendering") > 0.0),
+        "neural_rendering_shadows" => row("Neural Rendering: realce sombras",
+            "Recupera visibilidade e detalhes em áreas escuras (0% a 200%). Atualiza em tempo real.")
+            .slider().when(|v| v("neural_rendering") > 0.0),
+        "neural_rendering_clarity" => row("Neural Rendering: nitidez ampla",
+            "Definição de médio alcance para vegetação, prédios e asfalto (0% a 300%).")
+            .slider().when(|v| v("neural_rendering") > 0.0),
         "neural_rendering_auto_mask" => row("Neural Rendering: máscara auto",
             "Aplica máscara automática em personagens e primeiro plano (ligado por padrão).")
             .when(|v| v("neural_rendering") > 0.0),
@@ -1060,8 +1072,8 @@ mod tests {
         assert_eq!(steps("neural_rendering_scale"), ["25%", "50%", "75%", "100%"]);
         assert_eq!(steps("neural_rendering_passes"), ["1x", "2x", "3x"]);
         assert_eq!(steps("neural_rendering_style"), ["Natural", "Padrão", "Cinematográfico"]);
-        assert_eq!(steps("neural_rendering_strength"), ["20%", "40%", "60%", "80%", "100%", "150%", "200%", "300%"]);
-        assert_eq!(steps("neural_rendering_skin_detail"), ["Auto", "0%", "25%", "50%", "75%", "100%", "150%", "200%"]);
+        assert_eq!(steps("neural_rendering_strength"), ["20%", "40%", "60%", "80%", "100%", "150%", "200%", "300%", "400%", "500%"]);
+        assert_eq!(steps("neural_rendering_skin_detail"), ["Auto", "0%", "25%", "50%", "75%", "100%", "150%", "200%", "300%", "500%"]);
         assert_eq!(steps("neural_rendering_auto_mask"), ["Desligado", "Ligado"]);
         assert_eq!(steps("panel_key"), [
             "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F11", "F12", "Insert",
