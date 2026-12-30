@@ -149,9 +149,17 @@ void resolve_pass(uint2 tid) {
             result *= most / now;
         }
     }
-    float mix_k = saturate(g_mix);
+    float mix_k = clamp(g_mix, 0.0, 3.0);
     if (mix_k < 1.0) {
         result = lerp(before, result, mix_k);
+    } else if (mix_k > 1.0) {
+        // Escala de 100% a 300%: extrapola a diferenca neural com compressao suave nos realces.
+        float3 delta = result - before;
+        float boost = 1.0 + (mix_k - 1.0) * 0.85;
+        result = max(before + delta * boost, 0.0);
+        if (g_hdr == 0) {
+            result = result / (1.0 + max(result - 1.0, 0.0) * 0.65);
+        }
     }
     // Colour outside BT.709, which the proxy cannot hold, is kept as it was.
     result += min(original, 0.0);
@@ -164,56 +172,90 @@ void mfg_enhance_pass(uint2 tid) {
     }
     int2 p = int2(tid);
     float4 source = g_src.Load(int3(p, 0));
-    float3 orig = max(decode(source.rgb), 0.0);
+    float3 raw_lin = decode(source.rgb);
+    float3 orig = max(raw_lin, 0.0);
 
-    // Amostragem próxima (micro-estrutura / nitidez) e ampla (contraste local / profundidade)
+    // Amostragem multi-escala AetherFork:
+    // 1) Micro-vizinhanca 1px para textura fina e protecao anti-serrilhado em fios finos
     float3 n1 = max(decode(load_src(p + int2( 1,  0)).rgb), 0.0);
     float3 n2 = max(decode(load_src(p + int2(-1,  0)).rgb), 0.0);
     float3 n3 = max(decode(load_src(p + int2( 0,  1)).rgb), 0.0);
     float3 n4 = max(decode(load_src(p + int2( 0, -1)).rgb), 0.0);
     float3 near_avg = (n1 + n2 + n3 + n4) * 0.25;
 
-    float3 w1 = max(decode(load_src(p + int2( 3,  3)).rgb), 0.0);
-    float3 w2 = max(decode(load_src(p + int2(-3,  3)).rgb), 0.0);
-    float3 w3 = max(decode(load_src(p + int2( 3, -3)).rgb), 0.0);
-    float3 w4 = max(decode(load_src(p + int2(-3, -3)).rgb), 0.0);
+    // 2) Anel medio (4px) + anel amplo (9px) para profundidade 3D e contraste local estilo MFG
+    float3 m1 = max(decode(load_src(p + int2( 3,  3)).rgb), 0.0);
+    float3 m2 = max(decode(load_src(p + int2(-3,  3)).rgb), 0.0);
+    float3 m3 = max(decode(load_src(p + int2( 3, -3)).rgb), 0.0);
+    float3 m4 = max(decode(load_src(p + int2(-3, -3)).rgb), 0.0);
+    float3 mid_avg = (m1 + m2 + m3 + m4) * 0.25;
+
+    float3 w1 = max(decode(load_src(p + int2( 8,  0)).rgb), 0.0);
+    float3 w2 = max(decode(load_src(p + int2(-8,  0)).rgb), 0.0);
+    float3 w3 = max(decode(load_src(p + int2( 0,  8)).rgb), 0.0);
+    float3 w4 = max(decode(load_src(p + int2( 0, -8)).rgb), 0.0);
     float3 wide_avg = (w1 + w2 + w3 + w4) * 0.25;
 
-    // 1. Micro-estrutura e nitidez adaptativa sem halo excessivo
+    float3 local_ref = mid_avg * 0.62 + wide_avg * 0.38;
+
+    // Protecao anti-halo / anti-serrilhado em fios e bordas de altissimo contraste
     float3 min_n = min(orig, min(min(n1, n2), min(n3, n4)));
     float3 max_n = max(orig, max(max(n1, n2), max(n3, n4)));
-    float3 high = orig - near_avg;
-    float detail_k = g_detail * (0.45 + 0.18 * (float)max(g_passes, 1u));
-    float3 sharpened = clamp(orig + high * detail_k, min_n * 0.85, max_n * 1.15 + 0.02);
+    float edge_span = dot(max_n - min_n, LUMA);
+    float edge_damp = 1.0 / (1.0 + edge_span * 14.0);
 
-    // 2. Contraste tonal local (profundidade entre luz e sombra estilo MFG)
+    // 1. Nitidez de micro-textura e detalhes de superficie
+    float3 high = orig - near_avg;
+    float pass_gain = 0.85 + 0.20 * (float)max(g_passes, 1u);
+    float detail_k = (0.35 + g_detail * 0.75) * pass_gain * lerp(0.45, 1.0, edge_damp);
+    float3 sharpened = clamp(orig + high * detail_k, min_n * 0.75, max_n * 1.25 + 0.03);
+
+    // 2. Contraste tonal local (profundidade entre objetos, arvores, nuvens e asfalto)
     float l_orig = dot(sharpened, LUMA);
-    float l_wide = dot(wide_avg, LUMA);
-    float local_diff = l_orig - l_wide;
-    float tone_k = g_local_tone * 0.55;
-    float l_boosted = max(l_orig + local_diff * tone_k, 0.0);
-    float ratio = (l_orig > 1e-4) ? clamp(l_boosted / l_orig, 0.4, 2.2) : 1.0;
+    float l_local = dot(local_ref, LUMA);
+    float local_diff = l_orig - l_local;
+    float base_tone = (g_style == 2u) ? 0.48 : (g_style == 0u ? 0.34 : 0.28);
+    float tone_k = (base_tone + g_local_tone * 0.60) * pass_gain;
+    // Suaviza sombras muito escuras para manter detalhes sem esmagar o preto
+    float shadow_guard = smoothstep(0.0, 0.06, l_orig);
+    float l_boosted = max(l_orig + local_diff * tone_k * lerp(0.45, 1.0, shadow_guard), 0.0);
+    float ratio = (l_orig > 1e-4) ? clamp(l_boosted / l_orig, 0.55, 1.95) : 1.0;
     float3 res = sharpened * ratio;
 
-    // 3. Estilo (0 = Standard, 1 = Natural, 2 = Cinematic)
+    // 3. Curva de estilo neural + riqueza cromatica controlada (g_style: 0=Padrao, 1=Natural, 2=Cinematografico)
     float l_res = dot(res, LUMA);
+    float3 chroma = res - float3(l_res, l_res, l_res);
+    // Protecao sutil de tons de pele quando g_pad1 (skin_detail) for controlado
+    float max_c = max(res.r, max(res.g, res.b));
+    float min_c = min(res.r, min(res.g, res.b));
+    float sat_cur = (max_c > 1e-4) ? (max_c - min_c) / max_c : 0.0;
+    float vib_weight = 1.0 - sat_cur * 0.45;
+
     if (g_style == 0u) {
-        // Standard: contraste moderado + vivacidade
-        float3 curved = pow(max(res, 1e-5), 1.04) * 1.03;
-        res = lerp(float3(l_res, l_res, l_res), curved, 1.14);
+        // Padrao: contraste nitido de dia, realces vivos e cor equilibrada
+        float3 curved = pow(max(res, 1e-5), 1.07) * 1.05;
+        float lc = dot(curved, LUMA);
+        res = lerp(float3(lc, lc, lc), curved, 1.0 + 0.24 * vib_weight);
     } else if (g_style == 2u) {
-        // Cinematic: sombras mais densas, luzes mais vivas e cor mais rica
-        float3 curved = pow(max(res, 1e-5), 1.10) * 1.06;
-        res = lerp(float3(l_res, l_res, l_res), curved, 1.24);
+        // Cinematografico: contraste profundo, sombras encorpadas e atmosfera rica
+        float3 curved = pow(max(res, 1e-5), 1.13) * 1.08;
+        float lc = dot(curved, LUMA);
+        res = lerp(float3(lc, lc, lc), curved, 1.0 + 0.34 * vib_weight);
     } else {
-        // Natural: leve realce de clareza mantendo cores originais
-        res = lerp(float3(l_res, l_res, l_res), res, 1.06);
+        // Natural: fotorealismo limpo com separacao de profundidade e cores naturais vivas
+        float3 curved = pow(max(res, 1e-5), 1.04) * 1.035;
+        float lc = dot(curved, LUMA);
+        res = lerp(float3(lc, lc, lc), curved, 1.0 + 0.19 * vib_weight);
     }
 
-    // 4. Força global (20% .. 300%)
+    // 4. Forca global (20% .. 300%) com ombro suave para nao estourar brancos a 300%
     float strength_k = clamp(g_mix, 0.0, 3.0);
-    res = max(lerp(orig, res, strength_k), 0.0);
-    res += min(decode(source.rgb), 0.0);
+    float3 delta = res - orig;
+    res = max(orig + delta * strength_k, 0.0);
+    if (g_hdr == 0) {
+        res = res / (1.0 + max(res - 1.0, 0.0) * 0.55);
+    }
+    res += min(raw_lin, 0.0);
 
     g_dst[tid] = float4(encode(finite_or_zero(res)), source.a);
 }

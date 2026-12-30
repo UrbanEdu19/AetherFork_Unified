@@ -66,7 +66,7 @@ fn pad_default(option: larp_game::settings::ControllerOption) -> Option<f64> {
 
 /// A default that has no number, in words.
 pub(super) fn default_text(opt: &Opt) -> String {
-    crate::settings::layer_default(opt.def).map_or_else(|| "Game".into(), catalog::capital)
+    crate::settings::layer_default(opt.def).map_or_else(|| "Jogo".into(), catalog::capital)
 }
 
 fn hidden(def: &Setting, index: usize) -> bool {
@@ -178,7 +178,7 @@ pub(super) fn edit(s: &mut State, item: Item, action: Action, now: Instant) -> b
                 return false;
             }
             if s.menu.armed {
-                s.menu.report(controls::reset(Id::ResetDefaults), "Mouse and keyboard reset.");
+                s.menu.report(controls::reset(Id::ResetDefaults), "Mouse e teclado restaurados.");
             }
             s.menu.armed = !s.menu.armed;
             return true;
@@ -404,7 +404,7 @@ fn commit_layout(s: &mut State, next: &Layout) -> bool {
         .collect();
     if let Err(e) = save_choices(&s.path, &mut s.file, &choices) {
         tracing::warn!(path = %s.path.display(), %e, "settings: controller buttons not saved");
-        s.menu.report(Err("Could not save settings.ini. Check file access and try again.".into()), "");
+        s.menu.report(Err("Não foi possível salvar settings.ini. Verifique as permissões e tente novamente.".into()), "");
         return false;
     }
     larp_gpu::settings_applied();
@@ -452,7 +452,7 @@ fn reset_action(s: &mut State, row: u8) {
 /// what is chosen on foot once more.
 fn reset_remaps(s: &mut State) {
     if commit_layout(s, &Layout::DEFAULT) {
-        s.menu.report(Ok(()), "Controller buttons reset.");
+        s.menu.report(Ok(()), "Botões do controle restaurados.");
     }
 }
 
@@ -521,7 +521,7 @@ pub(super) fn change(s: &mut State, o: usize, to: Pick) {
         if previews(opt.def) {
             ours(opt.def, opt.written());
         }
-        s.menu.report(Err("That key is already in use.".into()), "");
+        s.menu.report(Err("Essa tecla já está em uso.".into()), "");
         return;
     }
     let (was, def) = (opt.text(opt.wanted), opt.def);
@@ -531,7 +531,7 @@ pub(super) fn change(s: &mut State, o: usize, to: Pick) {
         if previews(def) {
             ours(def, opt.written());
         }
-        s.menu.report(Err("Could not save settings.ini. Check file access and try again.".into()), "");
+        s.menu.report(Err("Não foi possível salvar settings.ini. Verifique as permissões e tente novamente.".into()), "");
         if def.target == Target::PerfOverlay {
             static NOTE: std::sync::Once = std::sync::Once::new();
             NOTE.call_once(|| tracing::warn!(path = %s.path.display(), %e, "Could not save the performance overlay mode"));
@@ -549,10 +549,10 @@ pub(super) fn change(s: &mut State, o: usize, to: Pick) {
     let later = waits_for_start(s, &s.opts[o], to);
     let opt = &mut s.opts[o];
     let label = catalog::words(def.key).label;
-    let value = to.map_or_else(|| "Default".into(), |i| catalog::choice(def.key, def.choices[i].text));
+    let value = to.map_or_else(|| "Padrão".into(), |i| catalog::choice(def.key, def.choices[i].text));
     let suffix = match &report.tag {
         Some(tag) => format!(" ({tag})"),
-        None if later => ", from the next start".into(),
+        None if later => ", no próximo início".into(),
         None => String::new(),
     };
     s.menu.report(Ok(()), &format!("{label}: {value}{suffix}"));

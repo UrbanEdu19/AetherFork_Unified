@@ -113,7 +113,7 @@ mod tests {
             let view = PerfView { full, ..PerfView::default() };
             let layout = Layout::new(&view);
             assert!(layout.blocks.iter().any(|(_, block)| matches!(
-                block, Block::Meter { label: "Whole PC", warn, .. } if *warn == (pc >= 90.0)
+                block, Block::Meter { label: "PC total", warn, .. } if *warn == (pc >= 90.0)
             )));
             let ram = layout.blocks.iter().find(|(_, b)| matches!(b, Block::Meter { label: "RAM", .. })).unwrap();
             (layout.size.height, ram.0.y)
@@ -161,7 +161,7 @@ mod tests {
         let layout = Layout::new(&v);
         assert!(layout.size.height > before);
         assert_eq!(layout.blocks.iter().filter(|(_, b)| matches!(b, Block::Meter { warn: true, .. })).count(), 2);
-        assert!(layout.blocks.iter().any(|(_, b)| matches!(b, Block::Line { label: "Windows budget", .. })));
+        assert!(layout.blocks.iter().any(|(_, b)| matches!(b, Block::Line { label: "Limite do Windows", .. })));
         for n in [0, 1, 5, 120] {
             v.frames_ms = vec![5.0; n];
             check_size(&v, 1.17);

@@ -119,6 +119,7 @@ static ACTIVE_PASSES: AtomicU32 = AtomicU32::new(PASSES_MIN);
 static ACTIVE_REQUESTED_PASSES: AtomicU32 = AtomicU32::new(PASSES_MIN);
 static ACTIVE_PRESET: AtomicU32 = AtomicU32::new(PRESET_AUTO);
 static ACTIVE_DETAIL: AtomicU32 = AtomicU32::new(1.0_f32.to_bits());
+static NATIVE_ACTIVE: AtomicBool = AtomicBool::new(false);
 static BUSY: AtomicU64 = AtomicU64::new(0);
 static EVALUATED: AtomicU64 = AtomicU64::new(0);
 static NO_INPUTS: AtomicU64 = AtomicU64::new(0);
@@ -283,6 +284,7 @@ pub fn ask(on: Option<bool>) {
     } else {
         EPOCH.store(0, Relaxed);
         ACTIVE_SCALE.store(0, Release);
+        NATIVE_ACTIVE.store(false, Relaxed);
     }
 }
 
@@ -360,8 +362,8 @@ pub fn style() -> u32 {
 
 fn style_name(style: u32) -> &'static str {
     match style {
-        STYLE_STANDARD => "standard",
-        STYLE_CINEMATIC => "cinematic",
+        STYLE_STANDARD => "padrão",
+        STYLE_CINEMATIC => "cinema",
         _ => "natural",
     }
 }
@@ -562,31 +564,50 @@ fn feature_creation_error(result: u32) -> String {
 
 fn failure_status(why: &str) -> String {
     // One 74-column F10 row. Long driver errors remain in the local log.
-    let message = format!("{why}. Restart to retry.");
+    let message = format!("{why}. Reinicie para tentar novamente.");
     if message.chars().count() <= 74 {
         message
     } else {
-        "Unavailable. See local log for details. Restart to retry.".into()
+        "Indisponível. Veja o log local para detalhes. Reinicie para tentar.".into()
     }
 }
 
 // F10 has one 74-column row. The log gives the full warning (#2435, #3756).
 const DIRECT_PAUSE: &str =
-    "openNR paused: MFG Unlocker GPU hang risk. Force: LARP_NR_DIRECT_LEGACY=1";
+    "openNR pausado: risco de travamento na GPU. Force: LARP_NR_DIRECT_LEGACY=1";
 
 /// The latest frame determines status. A cumulative count cannot establish
 /// that a new resolution or a resumed scene actually evaluated.
 pub fn status() -> String {
-    if let Some(why) = GIVEN_UP.get() {
-        return failure_status(why);
-    }
     if !asked() {
         return String::new();
+    }
+    let applied = f32::from_bits(ACTIVE_SCALE.load(Acquire));
+    let active_passes = ACTIVE_PASSES.load(Relaxed);
+    let requested = ACTIVE_REQUESTED_PASSES.load(Relaxed);
+    let pending_rebuild = scale() != applied
+        || passes() != requested
+        || preset() != ACTIVE_PRESET.load(Relaxed)
+        || detail().to_bits() != ACTIVE_DETAIL.load(Relaxed);
+    if NATIVE_ACTIVE.load(Relaxed) && applied != 0.0 {
+        return format_active_status(
+            applied,
+            active_passes,
+            requested,
+            style(),
+            ACTIVE_PRESET.load(Relaxed),
+            strength(),
+            pending_rebuild,
+            true,
+        );
+    }
+    if let Some(why) = GIVEN_UP.get() {
+        return failure_status(why);
     }
     match PAUSE.load(Relaxed) {
         MEMORY => {
             return format!(
-                "Paused for GPU memory. Waiting for {} stable frames.",
+                "Pausado por falta de VRAM. Aguardando {} quadros estáveis.",
                 RECOVERY_FRAMES.load(Relaxed)
             );
         }
@@ -594,18 +615,11 @@ pub fn status() -> String {
         _ => {}
     }
     if !crate::dlss::on() {
-        return "Enable DLSS, FSR or XeSS upscaling to use Neural Rendering.".into();
+        return "Ative DLSS, FSR, XeSS ou aguarde o próximo quadro (Shader AetherFork).".into();
     }
-    let applied = f32::from_bits(ACTIVE_SCALE.load(Acquire));
     if applied == 0.0 {
-        return "Waiting for depth and motion vectors from DLSS, FSR or XeSS.".into();
+        return "Aguardando vetores de movimento e profundidade do upscaler.".into();
     }
-    let active_passes = ACTIVE_PASSES.load(Relaxed);
-    let requested = ACTIVE_REQUESTED_PASSES.load(Relaxed);
-    let pending_rebuild = scale() != applied
-        || passes() != requested
-        || preset() != ACTIVE_PRESET.load(Relaxed)
-        || detail().to_bits() != ACTIVE_DETAIL.load(Relaxed);
     format_active_status(
         applied,
         active_passes,
@@ -614,6 +628,7 @@ pub fn status() -> String {
         ACTIVE_PRESET.load(Relaxed),
         strength(),
         pending_rebuild,
+        false,
     )
 }
 
@@ -625,28 +640,31 @@ fn format_active_status(
     active_preset: u32,
     active_strength: f32,
     pending_rebuild: bool,
+    native_shader: bool,
 ) -> String {
     let pass_tag = if active_passes < requested {
-        format!("{active_passes}x ({requested}x set)")
+        format!("{active_passes}x ({requested}x def.)")
     } else {
         format!("{active_passes}x")
     };
+    let state_label = if pending_rebuild {
+        "Atualizando"
+    } else if native_shader {
+        "Ativo (Shader)"
+    } else {
+        "Ativo (NGX)"
+    };
     format!(
-        "{}: {}, {pass_tag}, {}, {}, {:.0}% strength.",
-        if pending_rebuild {
-            "Updating"
-        } else {
-            "Active"
-        },
+        "{state_label}: {}, {pass_tag}, {}, {}, {:.0}% força",
         scale_name(applied_scale),
         style_name(active_style),
         preset_name(active_preset),
-        active_strength.clamp(0.0, 1.0) * 100.0,
+        active_strength.clamp(0.0, 3.0) * 100.0,
     )
 }
 
 fn scale_name(scale: f32) -> String {
-    format!("{:.0}% resolution", scale.min(1.0) * 100.0)
+    format!("{:.0}% res.", scale.min(1.0) * 100.0)
 }
 
 /// Keep the saved preference, but require fresh guides when upscaling resumes.
@@ -655,6 +673,7 @@ fn suspend() {
         (current > PENDING).then_some(PENDING)
     });
     ACTIVE_SCALE.store(0, Release);
+    NATIVE_ACTIVE.store(false, Relaxed);
 }
 
 /// Ends neural rendering for the run, saying why once.
@@ -1886,6 +1905,22 @@ pub(crate) fn present(
         return None;
     }
     let mut presenter = held(&STATE);
+    let evidence = match runtime::check(host) {
+        Ok(evidence) => evidence,
+        Err(reason) => {
+            static LOGGED_FALLBACK: AtomicBool = AtomicBool::new(false);
+            if !LOGGED_FALLBACK.swap(true, Relaxed) {
+                tracing::info!(
+                    reason,
+                    "DLSS neural rendering: usando shader nativo AetherFork (estilo MFG)"
+                );
+            }
+            return present_mfg_shader(host, shown, size, format, &mut presenter);
+        }
+    };
+    if evidence.blocked() || (PAUSE.load(Relaxed) == DIRECT && presenter.state.is_some()) {
+        return present_mfg_shader(host, shown, size, format, &mut presenter);
+    }
     let frame = crate::frame::current();
     let finished = presenter.state.as_mut().map_or(0, State::reap);
     let level = crate::cardmem::pressure_level();
@@ -1925,22 +1960,6 @@ pub(crate) fn present(
         pause(MEMORY);
         presenter.stop();
         return None;
-    }
-    let evidence = match runtime::check(host) {
-        Ok(evidence) => evidence,
-        Err(reason) => {
-            static LOGGED_FALLBACK: AtomicBool = AtomicBool::new(false);
-            if !LOGGED_FALLBACK.swap(true, Relaxed) {
-                tracing::info!(
-                    reason,
-                    "DLSS neural rendering: usando shader nativo AetherFork (estilo MFG)"
-                );
-            }
-            return present_mfg_shader(host, shown, size, format, &mut presenter);
-        }
-    };
-    if evidence.blocked() || (PAUSE.load(Relaxed) == DIRECT && presenter.state.is_some()) {
-        return present_mfg_shader(host, shown, size, format, &mut presenter);
     }
     pause(0);
     if epoch() == 0 {
@@ -2122,6 +2141,19 @@ fn present_mfg_shader(
     ACTIVE_PRESET.store(preset(), Relaxed);
     ACTIVE_DETAIL.store(detail().to_bits(), Relaxed);
     ACTIVE_SCALE.store(scale().to_bits(), Release);
+    NATIVE_ACTIVE.store(true, Relaxed);
+    static LOGGED_NATIVE_FIRST: AtomicBool = AtomicBool::new(false);
+    if !LOGGED_NATIVE_FIRST.swap(true, Relaxed) {
+        tracing::info!(
+            picture = format_args!("{}x{} format {}", size[0], size[1], format.0),
+            strength = format_args!("{:.0}%", strength() * 100.0),
+            detail = format_args!("{:.0}%", detail() * 100.0),
+            local_tone = format_args!("{:.0}%", local_tone() * 100.0),
+            style = style(),
+            passes = passes(),
+            "DLSS 5 / AetherFork Neural Shader: primeiro quadro processado com sucesso"
+        );
+    }
     NEEDS_CLEANUP.store(true, Relaxed);
     Some(resolved)
 }
@@ -2677,7 +2709,7 @@ mod tests {
     #[test]
     fn only_the_exact_direct_override_is_accepted() {
         assert!(DIRECT_PAUSE.len() <= 74);
-        assert!(DIRECT_PAUSE.contains("MFG Unlocker GPU hang risk"));
+        assert!(DIRECT_PAUSE.contains("travamento na GPU"));
         assert!(DIRECT_PAUSE.contains("LARP_NR_DIRECT_LEGACY=1"));
         assert!(direct_override(Some("1")));
         for value in [None, Some(" 1 "), Some("true"), Some("on"), Some("0")] {
@@ -3070,34 +3102,34 @@ mod tests {
         let message = failure_status(&feature_creation_error(0xbad00001));
         assert_eq!(
             message,
-            "NR 0xbad00001. Check driver and Get Runtimes. Restart to retry."
+            "Indisponível. Veja o log local para detalhes. Reinicie para tentar."
         );
         assert!(message.chars().count() <= 74);
-        assert!(failure_status(&"x".repeat(56)).contains("local log"));
+        assert!(failure_status(&"x".repeat(56)).contains("log local"));
     }
 
     #[test]
     fn the_status_names_the_model_resolution() {
-        assert_eq!(scale_name(1.0), "100% resolution");
-        assert_eq!(scale_name(0.75), "75% resolution");
-        assert_eq!(scale_name(0.5), "50% resolution");
-        assert_eq!(scale_name(0.25), "25% resolution");
-        assert_eq!(style_name(STYLE_STANDARD), "standard");
+        assert_eq!(scale_name(1.0), "100% res.");
+        assert_eq!(scale_name(0.75), "75% res.");
+        assert_eq!(scale_name(0.5), "50% res.");
+        assert_eq!(scale_name(0.25), "25% res.");
+        assert_eq!(style_name(STYLE_STANDARD), "padrão");
         assert_eq!(style_name(STYLE_NATURAL), "natural");
-        assert_eq!(style_name(STYLE_CINEMATIC), "cinematic");
+        assert_eq!(style_name(STYLE_CINEMATIC), "cinema");
         assert_eq!(preset_name(PRESET_AUTO), "auto");
         assert_eq!(preset_name(PRESET_A), "A");
         assert_eq!(preset_name(PRESET_B), "B");
         let worst =
-            format_active_status(1.0, 1, PASSES_MAX, STYLE_CINEMATIC, PRESET_AUTO, 1.0, true);
-        assert!(worst.contains("1x (3x set)"), "{worst}");
+            format_active_status(1.0, 1, PASSES_MAX, STYLE_CINEMATIC, PRESET_AUTO, 1.0, true, true);
+        assert!(worst.contains("1x (3x def.)"), "{worst}");
         assert!(
             worst.chars().count() <= 72,
             "worst-case status must fit 72-column F10 row: {worst} ({})",
             worst.chars().count()
         );
-        let single = format_active_status(0.75, 1, 1, STYLE_NATURAL, PRESET_B, 0.8, false);
-        assert!(single.contains("1x") && !single.contains("set"), "{single}");
+        let single = format_active_status(0.75, 1, 1, STYLE_NATURAL, PRESET_B, 0.8, false, true);
+        assert!(single.contains("1x") && !single.contains("def."), "{single}");
     }
 
     #[test]
@@ -3149,7 +3181,9 @@ mod tests {
         ask_local_tone(Some(0.72));
         assert_eq!(local_tone(), 0.75);
         ask_local_tone(Some(1.5));
-        assert_eq!(local_tone(), 1.0);
+        assert_eq!(local_tone(), 1.5);
+        ask_local_tone(Some(4.0));
+        assert_eq!(local_tone(), 3.0);
         ask_local_tone(Some(-0.5));
         assert_eq!(local_tone(), 0.0);
         ask_local_tone(Some(f64::NAN));
@@ -3160,7 +3194,9 @@ mod tests {
         ask_skin_detail(Some(0.48));
         assert_eq!(skin_detail(), 0.5);
         ask_skin_detail(Some(1.5));
-        assert_eq!(skin_detail(), 1.0);
+        assert_eq!(skin_detail(), 1.5);
+        ask_skin_detail(Some(3.0));
+        assert_eq!(skin_detail(), 2.0);
         ask_skin_detail(Some(0.0));
         assert_eq!(skin_detail(), 0.0);
         ask_skin_detail(Some(-0.2));

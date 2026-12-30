@@ -139,7 +139,7 @@ fn value(opt: &Opt, number: Option<f64>) -> String {
 }
 
 /// A trigger's own strength that is not chosen: it goes with Trigger strength.
-const FOLLOWS: &str = "Match trigger strength";
+const FOLLOWS: &str = "Igual à força do gatilho";
 
 fn follows(s: &State, opt: &Opt) -> bool {
     opt.env.is_none()
@@ -179,15 +179,15 @@ fn setting(s: &State, item: Item) -> Setting {
             };
             let saved = change::chosen(s, opt);
             let tag = if s.menu.unconfirmed() == Some(item) {
-                Some(Tag { text: "Not applied".into(), warn: true })
+                Some(Tag { text: "Não aplicado".into(), warn: true })
             } else if let Some(text) = framegen::report(s, key).tag {
                 Some(Tag { text, warn: true })
             } else if opt.env.is_some() && !def.at_launch() {
-                Some("Environment".into())
+                Some("Ambiente".into())
             } else if opt.held().is_some() {
-                Some("Raw reflections".into())
+                Some("Reflexos brutos".into())
             } else if waits_for_start(s, opt, saved) {
-                Some("Next start".into())
+                Some("Próximo início".into())
             } else if follows(s, opt) {
                 // Its slider has only room for a number.
                 Some(FOLLOWS.into())
@@ -204,25 +204,25 @@ fn setting(s: &State, item: Item) -> Setting {
                 return Setting {
                     label: controls::words(id).0.into(),
                     control: Control::Fixed(value.into()),
-                    tag: Some("Environment".into()),
+                    tag: Some("Ambiente".into()),
                     changed: false,
                 };
             }
             let listening = s.menu.rebind.as_ref().is_some_and(|rb| id == Id::Bind(rb.control_idx));
             let control = if id == Id::ResetDefaults && s.menu.armed {
-                Control::Button("Press again to reset".into())
+                Control::Button("Pressione novamente para restaurar".into())
             } else {
                 controls::control(id, pending, listening)
             };
             let changed = !controls::is_default(id);
-            let tag = controls::waits_for_start(id, pending).then(|| "Next start".into());
+            let tag = controls::waits_for_start(id, pending).then(|| "Próximo início".into());
             Setting { label: controls::words(id).0.into(), control, tag, changed }
         }
         Item::Pad(at) => {
             let label = catalog::pad_words(at).label.into();
             let layout = change::Layout::read(s);
             let Some(a) = change::pad_action(at) else {
-                let text = if s.menu.armed { "Press again to reset" } else { "Reset" };
+                let text = if s.menu.armed { "Pressione novamente para restaurar" } else { "Restaurar" };
                 return Setting { label, control: Control::Button(text.into()), tag: None, changed: layout.any_moved() };
             };
             // The buttons that do the action, as a key row shows its keys.
@@ -237,7 +237,7 @@ fn setting(s: &State, item: Item) -> Setting {
 fn fixed_info(title: &str, about: &str, var: &str) -> Info {
     Info {
         title: title.into(),
-        about: format!("{about} The environment variable {var} fixes this value."),
+        about: format!("{about} A variável de ambiente {var} fixa este valor."),
         ..Info::default()
     }
 }

@@ -136,19 +136,19 @@ impl Opt {
             return None;
         }
         if larp_gpu::rrraw::overdue() {
-            return Some("Raw reflections failed and could not be switched off. Restart the game to change this.");
+            return Some("Reflexos brutos falharam e não puderam ser desativados. Reinicie o jogo para alterar.");
         }
         let from = RAW_FROM.load(Ordering::Relaxed);
         Some(match (from & RAW_FROM_VARIABLE != 0, from & RAW_FROM_FILE != 0) {
             (true, true) => {
-                "Stays on while Raw reflections run. To change it, remove the environment variable LARP_RR_RAW, turn off \
-                 Raw reflections and restart the game."
+                "Permanece ligado com Reflexos brutos ativos. Remova LARP_RR_RAW, desative Reflexos brutos \
+                 e reinicie o jogo."
             }
             (true, false) => {
-                "Stays on while Raw reflections run. To change it, remove the environment variable LARP_RR_RAW and restart the game."
+                "Permanece ligado com Reflexos brutos ativos. Remova a variável LARP_RR_RAW e reinicie o jogo."
             }
-            (false, true) => "Stays on while Raw reflections run. To change it, turn off Raw reflections and restart the game.",
-            (false, false) => "Stays on until you restart the game. Raw reflections are off from the next start.",
+            (false, true) => "Permanece ligado com Reflexos brutos ativos. Desative Reflexos brutos e reinicie o jogo.",
+            (false, false) => "Permanece ligado até você reiniciar o jogo. Reflexos brutos ficarão desligados no próximo início.",
         })
     }
 
@@ -2503,17 +2503,17 @@ mod tests {
         let held = [Target::RayReconstruction, Target::Upscaler];
         assert_eq!(when(Target::RayReconstruction), When::Now);
         assert!(held.iter().all(|&target| opt(target).held().is_none()));
-        assert!(!running() && status().contains("Needs DLSS"), "{}", status());
+        assert!(!running() && status().contains("Requer DLSS"), "{}", status());
         assert!(arm(ArmReport { sites: ArmReport::ALL_SITES, hooks: 0, title: TitleMode::Beer, reason: "ok" }));
-        assert!(running() && status().contains("stay on"), "{}", status());
+        assert!(running() && status().contains("permanecem ligados"), "{}", status());
         for target in held {
             let why = opt(target).held().unwrap();
-            assert!(why.contains("Raw reflections run") && why.contains("LARP_RR_RAW and restart"), "it is set here: {why}");
+            assert!(why.contains("Reflexos brutos ativos") && why.contains("LARP_RR_RAW e reinicie"), "it is set here: {why}");
         }
         // With both the file has to change too, or the next start is the same.
         options(Path::new("settings.ini"), &file::File::parse("[picture]\nraw_reflections = on\n"));
         let why = opt(Target::Upscaler).held().unwrap();
-        assert!(why.contains("LARP_RR_RAW, turn off Raw reflections and restart"), "{why}");
+        assert!(why.contains("LARP_RR_RAW, desative Reflexos brutos"), "{why}");
         assert!(opt(Target::Sharpening).held().is_none());
         // When a change would come is told apart from that: without the hook of the frame reset the
         // upscaler waits for the next start in any run.

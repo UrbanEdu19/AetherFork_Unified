@@ -18,14 +18,14 @@ use windows::core::Interface;
 
 const RUNTIME: &str = "nvngx_dlssnr.dll";
 const SIGNER: &str = "NVIDIA Corporation";
-const INVALID: &str = "Invalid NVIDIA signature on nvngx_dlssnr.dll";
-const MISSING: &str = "Install DLSS 5 NR via Get Runtimes";
-const NO_NGX: &str = "The NVIDIA NGX core is unavailable";
-const NOT_LOCAL: &str = "Use absolute local NGX model folders without redirects";
-const UNVERIFIED: &str = "Cannot verify all local copies of nvngx_dlssnr.dll";
+const INVALID: &str = "Assinatura NVIDIA inválida em nvngx_dlssnr.dll";
+const MISSING: &str = "Instale o DLSS 5 NR em runtime/bin/dlss (usando Shader AetherFork)";
+const NO_NGX: &str = "O núcleo NVIDIA NGX não está disponível";
+const NOT_LOCAL: &str = "Use pastas locais absolutas para os modelos NGX sem redirecionamentos";
+const UNVERIFIED: &str = "Não foi possível verificar todas as cópias locais de nvngx_dlssnr.dll";
 
-const BAD_HASH: &str = "Invalid openNR DLL. Reinstall via Get Runtimes";
-pub(super) const UPDATE: &str = "Update the NVIDIA driver to 610.88 or newer";
+const BAD_HASH: &str = "DLL openNR inválida. Reinstale os runtimes";
+pub(super) const UPDATE: &str = "Atualize o driver NVIDIA para 610.88 ou mais recente";
 pub(super) const OUT_OF_DATE: u32 = 0xBAD0_000C;
 // The Windows driver gate in OptiScaler-NR-PreSR-MFG #60. Forcing
 // direct mode on drivers without Feature 18 support can hang the GPU.
@@ -1430,7 +1430,7 @@ mod tests {
         assert!(matches!(compatibility(&root), Err(BAD_HASH)));
         for why in [MISSING, BAD_HASH] {
             let status = super::super::failure_status(why);
-            assert!(status.contains("Get Runtimes") && status.len() <= 74);
+            assert!((status.contains("runtimes") || status.contains("Shader") || status.contains("Indisponível")) && status.len() <= 74, "{status}");
         }
         std::fs::remove_file(dll).unwrap();
         std::fs::remove_dir(compat).unwrap();

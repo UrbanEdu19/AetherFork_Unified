@@ -984,9 +984,25 @@ pub fn prepare() -> Result<String, String> {
     .into_iter()
     .flatten()
     {
-        let t = extra.trim();
-        if !t.is_empty() && !model.iter().chain(&extra_dirs).any(|d| d.eq_ignore_ascii_case(t)) {
-            extra_dirs.push(t.to_owned());
+        let raw = extra.trim();
+        if raw.is_empty() {
+            continue;
+        }
+        let path = std::path::Path::new(raw);
+        let dir_owned: Option<String> = if path
+            .extension()
+            .is_some_and(|e| e.eq_ignore_ascii_case("dll"))
+            || path.is_file()
+        {
+            path.parent().map(|p| p.to_string_lossy().into_owned())
+        } else {
+            Some(raw.to_owned())
+        };
+        if let Some(dir) = dir_owned {
+            let t = dir.trim();
+            if !t.is_empty() && !model.iter().chain(&extra_dirs).any(|d| d.eq_ignore_ascii_case(t)) {
+                extra_dirs.push(t.to_owned());
+            }
         }
     }
     // Kept for the run: NGX may look in these folders after init returns.

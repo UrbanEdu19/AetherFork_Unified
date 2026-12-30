@@ -178,9 +178,9 @@ pub(super) const PAD_GAP: f32 = 5.0;
 /// What a [`Control::Pad`] says instead of pictures.
 pub(super) fn pad_text(buttons: &[u8], listening: bool) -> &'static str {
     if listening {
-        "Press a button"
+        "Pressione um botão"
     } else if buttons.is_empty() {
-        "None"
+        "Nenhum"
     } else {
         ""
     }

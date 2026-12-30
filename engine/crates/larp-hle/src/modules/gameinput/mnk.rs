@@ -2346,17 +2346,17 @@ pub(crate) fn uses_key(vk: u8) -> bool {
 
 pub(crate) fn format_binding(control_key: &str) -> String {
     let Some(b) = load_bindings() else {
-        return "(off)".to_owned();
+        return "(desligado)".to_owned();
     };
     let fmt_list = |vks: &[u8]| -> String {
         if vks.is_empty() {
-            "(unbound)".to_owned()
+            "(sem tecla)".to_owned()
         } else {
             vks.iter().copied().map(vk_name).collect::<Vec<_>>().join(", ")
         }
     };
     let fmt_one = |vk: u8| -> String {
-        if vk == 0 { "(unbound)".to_owned() } else { vk_name(vk) }
+        if vk == 0 { "(sem tecla)".to_owned() } else { vk_name(vk) }
     };
     if control_key.eq_ignore_ascii_case("Sprint") {
         return fmt_list(&b.sprint);

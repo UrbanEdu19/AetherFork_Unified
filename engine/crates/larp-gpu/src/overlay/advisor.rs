@@ -303,10 +303,10 @@ pub enum VramFix {
 impl VramFix {
     fn advice(self) -> &'static str {
         match self {
-            Self::NeuralRendering => "Turn off Neural Rendering or lower the texture quality",
-            Self::RayReconstruction => "Turn off Ray Reconstruction or lower the texture quality",
-            Self::EnableUpscaling => "Turn on upscaling or lower the texture quality",
-            Self::TextureDetail => "Lower the texture quality or upscaling mode",
+            Self::NeuralRendering => "Desative o Neural Rendering ou reduza a qualidade das texturas",
+            Self::RayReconstruction => "Desative o Ray Reconstruction ou reduza a qualidade das texturas",
+            Self::EnableUpscaling => "Ative o upscaling ou reduza a qualidade das texturas",
+            Self::TextureDetail => "Reduza a qualidade das texturas ou o modo de upscaling",
         }
     }
 }
@@ -605,49 +605,47 @@ impl Diagnosis {
     pub fn limiter(&self) -> Option<Limiter> {
         let (headline, figure, tip) = match *self {
             Self::Measuring => return None,
-            Self::VramFull { usage, fix } => ("VRAM is full".into(), usage.map(Usage::figure), fix.advice()),
+            Self::VramFull { usage, fix } => ("VRAM cheia".into(), usage.map(Usage::figure), fix.advice()),
             Self::LowMemory { left, shared } => {
                 // The limit is for RAM and pagefile together: RAM alone can have plenty of room.
                 let (what, tip) = if shared {
-                    ("Shared GPU memory is low", "Close background apps")
+                    ("Memória compartilhada da GPU baixa", "Feche aplicativos em segundo plano")
                 } else {
-                    ("Windows memory limit nearly reached", "Close apps, or see PC recommendations in the launcher")
+                    ("Limite de memória do Windows quase cheio", "Feche aplicativos em segundo plano")
                 };
-                (what.into(), Some(format!("{:.1} GB left", gb(left))), tip)
+                (what.into(), Some(format!("{:.1} GB livres", gb(left))), tip)
             }
             Self::CompilingShaders { left } => (
-                "Preparing shaders".into(),
-                Some(format!("{} left", larp_overlay::count(left))),
-                "Stutters should ease when this finishes",
+                "Preparando shaders".into(),
+                Some(format!("{} restantes", larp_overlay::count(left))),
+                "Os engasgos diminuem quando terminar",
             ),
             Self::FrameCap { cap } => {
                 let tip = if cap < HIGHEST_CAP {
-                    "Raise the frame rate limit in Settings"
+                    "Aumente o limite de FPS nas Configurações"
                 } else {
-                    "Settings has no higher frame rate limit"
+                    "Configurações no limite máximo de FPS"
                 };
-                (format!("Capped at {cap} FPS"), None, tip)
+                (format!("Limitado a {cap} FPS"), None, tip)
             }
             Self::GpuBound { busy, fix } => {
                 let tip = match fix {
-                    GpuFix::NeuralRendering => "Turn off Neural Rendering or lower the upscaling mode",
-                    GpuFix::FrameGeneration => "Turn on frame generation or lower the upscaling mode",
-                    GpuFix::EnableUpscaling => "Turn on upscaling",
-                    GpuFix::UpscalingMode => "Lower the upscaling mode",
+                    GpuFix::NeuralRendering => "Desative o Neural Rendering ou reduza o modo de upscaling",
+                    GpuFix::FrameGeneration => "Ative a geração de quadros ou reduza o modo de upscaling",
+                    GpuFix::EnableUpscaling => "Ative o upscaling",
+                    GpuFix::UpscalingMode => "Reduza o modo de upscaling",
                 };
-                ("GPU is the limit".into(), Some(format!("{busy:.0}% busy")), tip)
+                ("GPU no limite".into(), Some(format!("{busy:.0}% em uso")), tip)
             }
             Self::CpuBound { busy, frame_generation, upscaling } => {
                 let tip = if frame_generation {
-                    // On 6 cores, 70 % draw distance with half the people and
-                    // traffic made 74 instead of about 60 FPS.
-                    "Lower draw distance and traffic. Close background apps"
+                    "Reduza a distância de visão e tráfego. Feche apps em segundo plano"
                 } else if !upscaling {
-                    "Turn on upscaling, then frame generation"
+                    "Ative o upscaling ou reduza distância de visão"
                 } else {
-                    "Turn on frame generation or lower draw distance and traffic"
+                    "Ative a geração de quadros ou reduza distância de visão e tráfego"
                 };
-                ("CPU is the limit".into(), Some(format!("GPU {busy:.0}% busy")), tip)
+                ("CPU no limite".into(), Some(format!("GPU {busy:.0}% em uso")), tip)
             }
         };
         Some(Limiter { headline, figure, tip: Some(tip.into()), urgent: self.is_memory() })
@@ -863,28 +861,28 @@ impl Cause {
         let (headline, detail) = match self {
             Self::Vram { usage, fix } => {
                 let headline = match usage {
-                    Some(u) => format!("VRAM nearly full, {}", u.figure()),
-                    None => "VRAM nearly full".into(),
+                    Some(u) => format!("VRAM quase cheia, {}", u.figure()),
+                    None => "VRAM quase cheia".into(),
                 };
-                let detail = format!("FPS drops, stutters and blurry textures are likely. {}.", fix.advice());
+                let detail = format!("Quedas de FPS, engasgos e texturas borradas podem ocorrer. {}.", fix.advice());
                 (headline, detail)
             }
             Self::LowCommit { left } => (
-                format!("Windows memory limit nearly reached, {:.1} GB left", gb(left)),
-                "The game may crash even if memory looks free. Close apps, or see PC recommendations in the launcher.".into(),
+                format!("Memória do Windows quase no limite, {:.1} GB livres", gb(left)),
+                "O jogo pode fechar mesmo com RAM livre. Feche aplicativos em segundo plano.".into(),
             ),
             Self::SharedFull { usage } => (
-                format!("Shared GPU memory nearly full, {}", usage.figure()),
-                "The game may stutter or crash. Close background apps.".into(),
+                format!("Memória compartilhada da GPU quase cheia, {}", usage.figure()),
+                "O jogo pode engasgar ou fechar. Feche aplicativos em segundo plano.".into(),
             ),
             Self::Shaders { left } => (
-                format!("Preparing shaders, {} left", larp_overlay::count(left)),
-                "The game may stutter or show objects late until the shaders are ready.".into(),
+                format!("Preparando shaders, {} restantes", larp_overlay::count(left)),
+                "O jogo pode engasgar ou demorar a carregar objetos até os shaders ficarem prontos.".into(),
             ),
         };
-        let mut keys = vec![KeyHint { keys: vec![format!("F{}", menu_key() - 0x6f)], action: "Settings".into() }];
+        let mut keys = vec![KeyHint { keys: vec![format!("F{}", menu_key() - 0x6f)], action: "Configurações".into() }];
         if !dismiss_overridden {
-            keys.push(KeyHint { keys: vec![DISMISS_KEY.into()], action: "Dismiss".into() });
+            keys.push(KeyHint { keys: vec![DISMISS_KEY.into()], action: "Dispensar".into() });
         }
         Notice::Warning { headline, detail, keys }
     }
@@ -931,12 +929,12 @@ pub fn generation() -> u64 {
 pub fn status() -> String {
     let state = STATE.lock().unwrap_or_else(|e| e.into_inner());
     match mode() {
-        Mode::Auto if state.alerts.dismissed.is_some() => "Performance alerts dismissed until you restart the game.".into(),
+        Mode::Auto if state.alerts.dismissed.is_some() => "Alertas de desempenho dispensados até reiniciar o jogo.".into(),
         Mode::Always if state.alerts.bar_hidden => {
             if DISMISS_OVERRIDDEN.load(Ordering::Relaxed) {
-                format!("Limiter bar hidden. Change Performance overlay key from {DISMISS_KEY} to show it again.")
+                format!("Barra de limite oculta. Altere a tecla do painel de {DISMISS_KEY} para exibi-la novamente.")
             } else {
-                format!("Limiter bar hidden. Press {DISMISS_KEY} to show it again.")
+                format!("Barra de limite oculta. Pressione {DISMISS_KEY} para exibi-la novamente.")
             }
         }
         _ => String::new(),
@@ -1027,7 +1025,7 @@ impl LightingCheck {
                 Lighting::Pending => {}
                 Lighting::Healthy => *self = Self::Done,
                 Lighting::Warning(headline) => {
-                    let detail = "Rooms may look blue or white. You can keep playing.";
+                    let detail = "Os ambientes podem ficar azulados ou esbranquiçados. Você pode continuar jogando.";
                     tracing::warn!("{headline}. {detail}");
                     show(Notice::Warning {
                         headline: headline.into(),
@@ -1057,7 +1055,7 @@ fn lighting_check_waits_for_play_and_never_repeats() {
     assert!(check.step(now, true, || Lighting::Warning("Unavailable"), |notice| {
         let Notice::Warning { headline, detail, .. } = notice else { panic!("missing warning") };
         assert_eq!(headline, "Unavailable");
-        assert!(detail.contains("blue or white"));
+        assert!(detail.contains("azulados ou esbranquiçados"));
     }));
     assert!(check.step(now, true, || panic!("already showing"), unexpected));
     assert!(!check.step(now + Duration::from_secs(10), true, || panic!("expired"), unexpected));
@@ -1403,9 +1401,9 @@ mod tests {
             diagnose(&cpu),
             Diagnosis::CpuBound { busy: 54.0, frame_generation: false, upscaling: true }
         );
-        assert!(diagnose(&cpu).limiter().unwrap().tip.unwrap().contains("Turn on frame generation"));
+        assert!(diagnose(&cpu).limiter().unwrap().tip.unwrap().contains("geração de quadros"));
         let cpu_fg = AdvisorSample { gpu_busy: Some(54.0), ..s };
-        assert!(diagnose(&cpu_fg).limiter().unwrap().tip.unwrap().contains("Lower draw distance"));
+        assert!(diagnose(&cpu_fg).limiter().unwrap().tip.unwrap().contains("distância de visão"));
         let capped = AdvisorSample { cap: Some(60), fps: Some(59.4), gpu_busy: Some(40.0), ..s };
         assert_eq!(diagnose(&capped), Diagnosis::FrameCap { cap: 60 });
         let under_cap = AdvisorSample { cap: Some(60), fps: Some(50.0), ..s };
@@ -1616,7 +1614,7 @@ mod tests {
         }
         assert_eq!(alerts.shown, Some(AlertKind::Memory));
         let said = alerts.banner(Mode::Auto, &diagnose(&low)).unwrap();
-        assert!(matches!(&said, Notice::Warning { headline, .. } if headline.contains("1.4 GB left")));
+        assert!(matches!(&said, Notice::Warning { headline, .. } if headline.contains("1.4 GB livres")));
         // Solved: while the alert clears it says the same, never something
         // made of the healthy sample's figures.
         let fine = healthy();
@@ -1634,7 +1632,7 @@ mod tests {
         }
         alerts.step(t0 + TICK * 11, conditions(&lower), Mode::Auto);
         let banner = alerts.banner(Mode::Auto, &diagnose(&lower)).unwrap();
-        assert!(matches!(banner, Notice::Warning { headline, .. } if headline.contains("0.5 GB left")));
+        assert!(matches!(banner, Notice::Warning { headline, .. } if headline.contains("0.5 GB livres")));
     }
 
     #[test]
@@ -1695,7 +1693,7 @@ mod tests {
         assert_eq!(limiter.figure, None);
         assert!(limiter.urgent);
         let Notice::Warning { headline, .. } = vram.unwrap().warning() else { panic!("missing VRAM warning") };
-        assert_eq!(headline, "VRAM nearly full");
+        assert_eq!(headline, "VRAM quase cheia");
         // Without figures and without pressure nothing is full.
         let quiet = AdvisorSample { vram: None, shared: None, fps: Some(10.0), ..healthy() };
         assert_eq!(on(&quiet), [false; KINDS.len()]);
@@ -1796,26 +1794,26 @@ mod tests {
         assert_eq!(alerts.step(t0 + TICK * 20, conditions(&full), Mode::Always), Some(AlertKind::Vram));
         let banner = alerts.banner(Mode::Always, &diagnose(&full)).unwrap();
         let Notice::Warning { headline, detail, keys } = banner else { panic!("expected a warning") };
-        assert_eq!(headline, "VRAM nearly full, 9.0 of 15.0 GB");
+        assert_eq!(headline, "VRAM quase cheia, 9.0 of 15.0 GB");
         assert_eq!(
             detail,
-            "FPS drops, stutters and blurry textures are likely. Lower the texture quality or upscaling mode."
+            "Quedas de FPS, engasgos e texturas borradas podem ocorrer. Reduza a qualidade das texturas ou o modo de upscaling."
         );
         assert_eq!(keys, [
-            KeyHint { keys: vec!["F10".into()], action: "Settings".into() },
-            KeyHint { keys: vec![DISMISS_KEY.into()], action: "Dismiss".into() },
+            KeyHint { keys: vec!["F10".into()], action: "Configurações".into() },
+            KeyHint { keys: vec![DISMISS_KEY.into()], action: "Dispensar".into() },
         ]);
         // When the performance overlay claims F11, omit the shadowed Dismiss hint.
         let cause = alerts.tracks[AlertKind::Vram as usize].cause.expect("vram cause");
         let Notice::Warning { keys: shadowed_keys, .. } = cause.warning_with_dismiss(true) else {
             panic!("expected a warning");
         };
-        assert_eq!(shadowed_keys, [KeyHint { keys: vec!["F10".into()], action: "Settings".into() }]);
+        assert_eq!(shadowed_keys, [KeyHint { keys: vec!["F10".into()], action: "Configurações".into() }]);
         set_dismiss_overridden(true);
         let shadowed = alerts.banner(Mode::Always, &diagnose(&full)).unwrap();
         let Notice::Warning { keys: live_shadowed_keys, .. } = shadowed else { panic!("expected a warning") };
         set_dismiss_overridden(false);
-        assert_eq!(live_shadowed_keys, [KeyHint { keys: vec!["F10".into()], action: "Settings".into() }]);
+        assert_eq!(live_shadowed_keys, [KeyHint { keys: vec!["F10".into()], action: "Configurações".into() }]);
     }
 
     #[test]
@@ -1844,14 +1842,14 @@ mod tests {
     #[test]
     fn vram_advice_names_only_enabled_features_and_always_offers_texture_quality() {
         for (neural_rendering, ray_reconstruction, feature) in [
-            (false, false, "upscaling mode"),
+            (false, false, "modo de upscaling"),
             (false, true, "Ray Reconstruction"),
             (true, false, "Neural Rendering"),
             (true, true, "Neural Rendering"),
         ] {
             let s = AdvisorSample { pressure_level: 2, neural_rendering, ray_reconstruction, ..healthy() };
             let tip = diagnose(&s).limiter().unwrap().tip.unwrap();
-            assert!(tip.contains("texture quality") && tip.contains(feature), "{tip}");
+            assert!(tip.contains("texturas") && tip.contains(feature), "{tip}");
             let cause = conditions(&s)[AlertKind::Vram as usize].unwrap();
             let Notice::Warning { detail, .. } = cause.warning() else { panic!("missing warning") };
             assert!(detail.contains(&tip), "{detail}");
@@ -1869,12 +1867,12 @@ mod tests {
             AdvisorSample { pressure_level: 2, ..off },
         ] {
             let tip = diagnose(&s).limiter().unwrap().tip.unwrap();
-            assert!(tip.starts_with("Turn on upscaling") && !tip.contains("mode"), "{tip}");
+            assert!(tip.starts_with("Ative o upscaling") && !tip.contains("modo"), "{tip}");
         }
         let cap_tip = |cap| Diagnosis::FrameCap { cap }.limiter().unwrap().tip.unwrap();
-        assert_eq!(cap_tip(60), "Raise the frame rate limit in Settings");
+        assert_eq!(cap_tip(60), "Aumente o limite de FPS nas Configurações");
         for cap in [HIGHEST_CAP, 240] {
-            assert!(!cap_tip(cap).starts_with("Raise"));
+            assert!(!cap_tip(cap).starts_with("Aumente"));
         }
     }
 
@@ -1884,7 +1882,7 @@ mod tests {
             assert!(text.chars().any(|ch| ch.is_ascii_lowercase()), "{text:?}");
             for word in text.split(|c: char| !c.is_ascii_alphabetic()).filter(|word| word.len() > 1) {
                 assert!(
-                    matches!(word, "CPU" | "GPU" | "VRAM" | "FPS" | "GB" | "PC") || word != word.to_ascii_uppercase(),
+                    matches!(word, "CPU" | "GPU" | "VRAM" | "FPS" | "GB" | "PC" | "RAM") || word != word.to_ascii_uppercase(),
                     "{text}"
                 );
             }
@@ -1999,7 +1997,7 @@ mod tests {
         let g = generation();
         assert!(hotkey());
         assert_ne!(generation(), g);
-        assert!(status().contains("dismissed"));
+        assert!(status().contains("dispensados"));
         reset();
         assert_eq!(status(), "");
         assert_eq!(mode(), Mode::Auto);

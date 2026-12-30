@@ -250,8 +250,8 @@ pub(super) fn pad_words(at: u8) -> Words {
     match PAD_ACTIONS.get(usize::from(at)) {
         Some(a) => a.words,
         None => Words {
-            label: "Reset controller buttons",
-            about: "Puts every action back on its own button, on foot and in every vehicle.",
+            label: "Restaurar botões do controle",
+            about: "Restaura cada ação para seu botão padrão, a pé e em todos os veículos.",
         },
     }
 }
@@ -288,8 +288,7 @@ macro_rules! pad {
                 label: $label,
                 about: concat!(
                     $about,
-                    " Press Cross or Enter, then the new button; Esc or 5 seconds cancels. Its old button takes what \
-                     the new one did. Only while you play."
+                    " Pressione Xis ou Enter e depois o novo botão (Esc ou 5s cancela). O antigo troca com o novo. Só em jogo."
                 ),
             },
             set: $set,
@@ -300,48 +299,48 @@ macro_rules! pad {
 
 /// The Controller tab's actions, by their [`Item::Pad`] number.
 pub(super) const PAD_ACTIONS: &[PadAction] = &[
-    pad!("Sprint / Confirm", Some(Set::Foot), 0, "Sprint on foot, swim faster and confirm."),
-    pad!("Jump / Climb", Some(Set::Foot), 2, "Jump and climb on foot."),
-    pad!("Crouch", Some(Set::Foot), 8, "Crouch on foot."),
-    pad!("Look behind", Some(Set::Foot), 9, "Look behind on foot."),
-    pad!("Enter vehicle", Some(Set::Foot), 3, "Get into a vehicle."),
-    pad!("Interact", Some(Set::Foot), 13, "Interact, and the partner menu."),
-    pad!("D-pad left", Some(Set::Foot), 12, "The left contextual action on foot."),
-    pad!("Fire", Some(Set::Foot), 7, "Fire or attack."),
-    pad!("Aim", Some(Set::Foot), 6, "Aim."),
-    pad!("Reload / Cancel", Some(Set::Foot), 1, "Reload, cancel and melee."),
-    pad!("Weapon wheel", Some(Set::Foot), 4, "Hold it for the weapon wheel."),
-    pad!("Take cover", Some(Set::Foot), 5, "Take cover."),
-    pad!("Accelerate", Some(Set::Drive), 7, "Accelerate in a car or on a bike."),
-    pad!("Brake", Some(Set::Drive), 6, "Brake in a car or on a bike."),
-    pad!("Handbrake", Some(Set::Drive), 0, "The handbrake."),
-    pad!("Horn", Some(Set::Drive), 8, "The horn."),
-    pad!("Fire from vehicle", Some(Set::Drive), 5, "Fire from a car or a bike."),
-    pad!("Weapon wheel", Some(Set::Drive), 4, "Hold it for the weapon wheel while driving."),
-    pad!("Look behind", Some(Set::Drive), 9, "Look behind while driving."),
-    pad!("Radio", Some(Set::Drive), 12, "The radio."),
-    pad!("Headlights", Some(Set::Drive), 13, "The headlights."),
-    pad!("Exit vehicle", Some(Set::Drive), 3, "Get out of a car or off a bike."),
-    pad!("Throttle / Accelerate", Some(Set::Fly), 7, "Throttle in a plane, a helicopter or a blimp."),
-    pad!("Yaw left", Some(Set::Fly), 2, "Turn the nose left."),
-    pad!("Yaw right", Some(Set::Fly), 1, "Turn the nose right."),
-    pad!("Fire", Some(Set::Fly), 5, "Fire the aircraft's weapons."),
-    pad!("Landing gear", Some(Set::Fly), 8, "Raise and lower the landing gear."),
-    pad!("Exit aircraft", Some(Set::Fly), 3, "Get out of the aircraft."),
-    pad!("Drone up", Some(Set::Drone), 7, "Fly a drone up. Drones have their own buttons."),
-    pad!("Drone down", Some(Set::Drone), 6, "Fly a drone down. Drones have their own buttons."),
-    pad!("Accelerate", Some(Set::Boat), 7, "Accelerate a boat."),
-    pad!("Brake", Some(Set::Boat), 6, "Brake a boat."),
-    pad!("Boat jump", Some(Set::Boat), 2, "Jump with a boat."),
-    pad!("Horn", Some(Set::Boat), 8, "The boat's horn."),
-    pad!("Fire from boat", Some(Set::Boat), 5, "Fire from a boat."),
-    pad!("Look behind", Some(Set::Boat), 9, "Look behind in a boat."),
-    pad!("Exit boat", Some(Set::Boat), 3, "Get out of the boat."),
-    pad!("Swim faster", Some(Set::Foot), 0, "Swim faster. The same button as Sprint / Confirm on foot."),
-    pad!("Phone", None, 10, "Open the phone. Up in menus. In every seat."),
-    pad!("Quick navigation", None, 11, "Hold it for quick navigation. In every seat."),
-    pad!("Map", None, 15, "Open the map. In every seat."),
-    pad!("Pause menu", None, 14, "Open the pause menu. In every seat."),
+    pad!("Correr / Confirmar", Some(Set::Foot), 0, "Correr a pé, nadar mais rápido e confirmar."),
+    pad!("Pular / Escalar", Some(Set::Foot), 2, "Pular e escalar a pé."),
+    pad!("Agachar", Some(Set::Foot), 8, "Agachar a pé."),
+    pad!("Olhar para trás", Some(Set::Foot), 9, "Olhar para trás a pé."),
+    pad!("Entrar no veículo", Some(Set::Foot), 3, "Entrar em um veículo."),
+    pad!("Interagir", Some(Set::Foot), 13, "Interagir e menu de parceiro."),
+    pad!("Direcional esquerdo", Some(Set::Foot), 12, "Ação contextual à esquerda a pé."),
+    pad!("Atirar", Some(Set::Foot), 7, "Atirar ou atacar."),
+    pad!("Mirar", Some(Set::Foot), 6, "Mirar."),
+    pad!("Recarregar / Cancelar", Some(Set::Foot), 1, "Recarregar, cancelar e combate corpo a corpo."),
+    pad!("Roda de armas", Some(Set::Foot), 4, "Segure para abrir a roda de armas."),
+    pad!("Proteger-se (Cobertura)", Some(Set::Foot), 5, "Entrar em cobertura."),
+    pad!("Acelerar", Some(Set::Drive), 7, "Acelerar no carro ou moto."),
+    pad!("Frear / Ré", Some(Set::Drive), 6, "Frear ou dar ré no carro ou moto."),
+    pad!("Freio de mão", Some(Set::Drive), 0, "Acionar o freio de mão."),
+    pad!("Buzina", Some(Set::Drive), 8, "Tocar a buzina."),
+    pad!("Atirar do veículo", Some(Set::Drive), 5, "Atirar de dentro do carro ou moto."),
+    pad!("Roda de armas", Some(Set::Drive), 4, "Segure para abrir a roda de armas ao dirigir."),
+    pad!("Olhar para trás", Some(Set::Drive), 9, "Olhar para trás enquanto dirige."),
+    pad!("Rádio", Some(Set::Drive), 12, "Trocar estação de rádio."),
+    pad!("Faróis", Some(Set::Drive), 13, "Ligar ou alternar faróis."),
+    pad!("Sair do veículo", Some(Set::Drive), 3, "Sair do carro ou descer da moto."),
+    pad!("Potência / Acelerar", Some(Set::Fly), 7, "Controlar potência em avião, helicóptero ou dirigível."),
+    pad!("Leme esquerdo", Some(Set::Fly), 2, "Virar o nariz para a esquerda."),
+    pad!("Leme direito", Some(Set::Fly), 1, "Virar o nariz para a direita."),
+    pad!("Atirar", Some(Set::Fly), 5, "Disparar as armas da aeronave."),
+    pad!("Trem de pouso", Some(Set::Fly), 8, "Recolher e baixar o trem de pouso."),
+    pad!("Sair da aeronave", Some(Set::Fly), 3, "Sair da aeronave."),
+    pad!("Subir drone", Some(Set::Drone), 7, "Subir com o drone. Drones usam botões próprios."),
+    pad!("Descer drone", Some(Set::Drone), 6, "Descer com o drone. Drones usam botões próprios."),
+    pad!("Acelerar", Some(Set::Boat), 7, "Acelerar o barco."),
+    pad!("Frear / Ré", Some(Set::Boat), 6, "Frear o barco."),
+    pad!("Pular com barco", Some(Set::Boat), 2, "Saltar com o barco."),
+    pad!("Buzina", Some(Set::Boat), 8, "Buzina do barco."),
+    pad!("Atirar do barco", Some(Set::Boat), 5, "Atirar de um barco."),
+    pad!("Olhar para trás", Some(Set::Boat), 9, "Olhar para trás no barco."),
+    pad!("Sair do barco", Some(Set::Boat), 3, "Sair do barco."),
+    pad!("Nadar mais rápido", Some(Set::Foot), 0, "Nadar mais rápido. Mesmo botão de Correr / Confirmar a pé."),
+    pad!("Celular", None, 10, "Abrir o celular. Cima nos menus. Em qualquer assento."),
+    pad!("Navegação rápida", None, 11, "Segure para navegação rápida. Em qualquer assento."),
+    pad!("Mapa", None, 15, "Abrir o mapa. Em qualquer assento."),
+    pad!("Menu de pausa", None, 14, "Abrir o menu de pausa. Em qualquer assento."),
 ];
 
 #[derive(Clone, Copy, Debug)]
@@ -465,31 +464,31 @@ options! {
     EXPERIMENTAL("Experimental (DLSS 5 / MFG)") {
         "neural_rendering" => row("Neural Rendering (DLSS 5 / MFG)",
             "Ativa o realce neural nativo (DLSS 5 / filtro estilo MFG). Acima de 100% aplica contraste e nitidez intensos."),
-        "neural_rendering_scale" => row("Neural Rendering — resolução",
+        "neural_rendering_scale" => row("Neural Rendering: resolução",
             "Valores menores reduzem o custo de GPU mantendo a resolução da tela.")
             .slider().when(|v| v("neural_rendering") > 0.0),
-        "neural_rendering_passes" => row("Neural Rendering — passadas",
+        "neural_rendering_passes" => row("Neural Rendering: passadas",
             "Passadas extras reforçam definição e micro-estrutura (1x a 3x).")
             .when(|v| v("neural_rendering") > 0.0),
-        "neural_rendering_style" => row("Neural Rendering — estilo",
+        "neural_rendering_style" => row("Neural Rendering: estilo",
             "Natural mantém cores originais; Standard e Cinematic aumentam contraste, profundidade e vivacidade.")
             .when(|v| v("neural_rendering") > 0.0),
-        "neural_rendering_strength" => row("Neural Rendering — força",
+        "neural_rendering_strength" => row("Neural Rendering: força",
             "Intensidade global (20% a 300%). Acima de 100% entrega o visual forte estilo MFG.")
             .slider().when(|v| v("neural_rendering") > 0.0),
-        "neural_rendering_detail" => row("Neural Rendering — detalhe",
+        "neural_rendering_detail" => row("Neural Rendering: detalhe",
             "Micro-contraste e nitidez de superfície (0% a 300%). Atualiza em tempo real.")
             .slider().when(|v| v("neural_rendering") > 0.0),
-        "neural_rendering_local_tone" => row("Neural Rendering — tom local",
+        "neural_rendering_local_tone" => row("Neural Rendering: tom local",
             "Contraste local e profundidade entre luz e sombra (0% a 300%). Atualiza em tempo real.")
             .slider().when(|v| v("neural_rendering") > 0.0),
-        "neural_rendering_skin_detail" => row("Neural Rendering — pele",
+        "neural_rendering_skin_detail" => row("Neural Rendering: pele",
             "Detalhamento de pele dos personagens (Auto ou 0% a 200%). Atualiza em tempo real.")
             .when(|v| v("neural_rendering") > 0.0),
-        "neural_rendering_auto_mask" => row("Neural Rendering — máscara auto",
+        "neural_rendering_auto_mask" => row("Neural Rendering: máscara auto",
             "Aplica máscara automática em personagens e primeiro plano (ligado por padrão).")
             .when(|v| v("neural_rendering") > 0.0),
-        "neural_rendering_preset" => row("Neural Rendering — preset",
+        "neural_rendering_preset" => row("Neural Rendering: preset",
             "Variante do modelo: Auto escolhe automaticamente, A prioriza qualidade e B prioriza velocidade.")
             .when(|v| v("neural_rendering") > 0.0),
     }
@@ -698,9 +697,53 @@ pub(super) fn words(key: &str) -> Words {
     if let Some(e) = entry(key) {
         return e.words;
     }
+    if let Some(w) = dualsense_words(key) {
+        return w;
+    }
     match definitions().find(|s| s.key == key) {
         Some(s) => Words { label: s.label, about: s.about },
         None => Words { label: "", about: "" },
+    }
+}
+
+fn dualsense_words(key: &str) -> Option<Words> {
+    let w = |label, about| Some(Words { label, about });
+    match key {
+        "controller_light_bar" => w("Efeito da barra de luz", "Luzes da polícia na barra de luz. Desligue para manter a cor fixa. Funciona também no PS4."),
+        "controller_light_bar_color" => w("Cor da barra de luz", "Cor da barra de luz fora de perseguições policiais. Funciona também no controle de PS4."),
+        "controller_light_bar_jason" => w("Cor da barra de luz (Jason)", "Substitui a cor da barra de luz ao jogar com Jason. Luzes da polícia têm prioridade."),
+        "controller_light_bar_lucia" => w("Cor da barra de luz (Lucia)", "Substitui a cor da barra de luz ao jogar com Lucia. Luzes da polícia têm prioridade."),
+        "controller_wanted_stars" => w("Estrelas nos LEDs do jogador", "Somente DualSense: exibe estrelas de procurado nos LEDs de jogador (pisca com 6)."),
+        "controller_speaker" => w("Alto-falante do controle", "DualSense: celular, chamadas, GPS e rádio policial no controle ou também na saída principal."),
+        "controller_speaker_volume" => w("Volume do alto-falante", "DualSense: altura do som no alto-falante do controle, de 1 a 10."),
+        "controller_mute_button" => w("Botão de mudo", "DualSense: alterna sons do alto-falante do controle para a saída normal. Fica aceso no mudo."),
+        "controller_speaker_phone" => w("Celular e GPS no controle", "DualSense: reproduz celular, chamadas e GPS no alto-falante do controle."),
+        "controller_cop_scanner" => w("Rádio policial no controle", "DualSense: reproduz o rádio policial no alto-falante do controle."),
+        "controller_connection" => w("Conexão do controle", "Auto: cabo se conectado, senão Bluetooth. USB desativa som e háptico sem cabo. Vale no PS4."),
+        "controller_vibration_strength" => w("Força da vibração", "DualSense: intensidade geral da vibração (1 a 10) somada à configuração do jogo."),
+        "controller_haptics_boost" => w("Reforço háptico", "DualSense via USB ou Bluetooth: deixa a vibração mais forte, até o nível Xbox no Máximo."),
+        "controller_trigger_strength" => w("Força dos gatilhos", "DualSense: resistência dos gatilhos adaptáveis. 10 = PS5 padrão; acima de 10 gasta mais bateria."),
+        "controller_trigger_aim" => w("Gatilho de mira (L2)", "L2 a pé e como passageiro. Acima de 10 é mais forte que no PS5 e consome mais bateria."),
+        "controller_trigger_shoot" => w("Gatilho de tiro (R2)", "R2 a pé e como passageiro. Acima de 10 é mais forte que no PS5 e consome mais bateria."),
+        "controller_trigger_brake" => w("Gatilho de freio (L2)", "L2 dirigindo veículos. Acima de 10 é mais forte que no PS5 e consome mais bateria."),
+        "controller_trigger_gas" => w("Gatilho de acelerador (R2)", "R2 dirigindo veículos. Acima de 10 é mais forte que no PS5 e consome mais bateria."),
+        "controller_trigger_stiffness" => w("Rigidez contínua", "Resistência fixa nos dois gatilhos (1 a 10). Desligada em menus, mapa e no F10."),
+        "controller_touchpad" => w("Touchpad", "Um dedo move o mapa e dois dão zoom. Deslizes simulam direcional fora do mapa. Vale no PS4."),
+        "controller_touchpad_sensitivity" => w("Sensibilidade do touchpad", "Velocidade do touchpad no mapa (1 a 10). Valores maiores reconhecem deslizes curtos."),
+        "controller_touchpad_invert" => w("Inverter mapa no touchpad", "Desligado: move conforme o dedo. Ligado: o dedo arrasta o mapa. Vale também no PS4."),
+        "controller_swipe_up" => w("Deslizar para cima", "Ação acionada ao deslizar para cima no touchpad durante o jogo."),
+        "controller_swipe_down" => w("Deslizar para baixo", "Ação acionada ao deslizar para baixo no touchpad durante o jogo."),
+        "controller_swipe_left" => w("Deslizar para a esquerda", "Ação acionada ao deslizar para a esquerda no touchpad durante o jogo."),
+        "controller_swipe_right" => w("Deslizar para a direita", "Ação acionada ao deslizar para a direita no touchpad durante o jogo."),
+        "controller_swipe_up_hold" => w("Deslizar cima e segurar", "Mantém pressionado enquanto o dedo permanecer na borda após o deslize para cima."),
+        "controller_swipe_down_hold" => w("Deslizar baixo e segurar", "Mantém pressionado enquanto o dedo permanecer na borda após o deslize para baixo."),
+        "controller_swipe_left_hold" => w("Deslizar esquerda e segurar", "Mantém pressionado enquanto o dedo permanecer na borda após o deslize à esquerda."),
+        "controller_swipe_right_hold" => w("Deslizar direita e segurar", "Mantém pressionado enquanto o dedo permanecer na borda após o deslize à direita."),
+        "controller_edge_left_paddle" => w("Pedal esquerdo (Edge)", "DualSense Edge: botão extra acionado pelo pedal traseiro esquerdo."),
+        "controller_edge_right_paddle" => w("Pedal direito (Edge)", "DualSense Edge: botão extra acionado pelo pedal traseiro direito."),
+        "controller_edge_left_fn" => w("Botão Fn esquerdo (Edge)", "DualSense Edge: botão extra acionado pela tecla Fn esquerda."),
+        "controller_edge_right_fn" => w("Botão Fn direito (Edge)", "DualSense Edge: botão extra acionado pela tecla Fn direita."),
+        _ => None,
     }
 }
 
@@ -708,10 +751,40 @@ pub(super) fn choice(key: &str, text: &'static str) -> Cow<'static, str> {
     Cow::Borrowed(match (key, text) {
         ("panel_key", "pageup") => "Page Up",
         ("controller_connection", "usb") => "USB",
+        (_, "blue") => "Azul",
+        (_, "red") => "Vermelho",
+        (_, "amber") => "Âmbar",
+        (_, "magenta") => "Magenta",
+        (_, "green") => "Verde",
+        (_, "purple") => "Roxo",
+        (_, "white") => "Branco",
+        (_, "bluetooth") => "Bluetooth",
+        (_, "max") => "Máximo",
+        (_, "map") => "Mapa",
+        (_, "swipes") => "Deslizes",
+        (_, "map and swipes") => "Mapa e deslizes",
+        (_, "cross") => "Cruz",
+        (_, "circle") => "Bola",
+        (_, "square") => "Quadrado",
+        (_, "triangle") => "Triângulo",
+        (_, "d-pad up") => "Direcional cima",
+        (_, "d-pad down") => "Direcional baixo",
+        (_, "d-pad left") => "Direcional esquerda",
+        (_, "d-pad right") => "Direcional direita",
+        (_, "options") => "Opções",
+        (_, "touchpad click") => "Clique do touchpad",
+        (_, "controller speaker") => "Alto-falante do controle",
+        ("controller_light_bar_jason" | "controller_light_bar_lucia", "light bar color") => "Cor da barra de luz",
+        (key, "off") if key.starts_with("controller_") => "Desligado",
+        (key, "low") if key.starts_with("controller_") => "Baixo",
+        (key, "medium") if key.starts_with("controller_") => "Médio",
+        (key, "high") if key.starts_with("controller_") => "Alto",
+        (key, "auto") if key.starts_with("controller_") => "Auto",
         (key, _) if key.starts_with("controller_edge_") => return capital(text).into(),
         ("panel_key", "pagedown") => "Page Down",
         ("panel_key", "scrolllock") => "Scroll Lock",
         ("panel_key", "printscreen") => "Print Screen",
+        ("panel_key" | "menu_key" | "first_person_key", "off") => "Desligado",
         ("panel_key" | "menu_key" | "first_person_key", name) => {
             let mut label = name.to_owned();
             label[..1].make_ascii_uppercase();
@@ -894,7 +967,7 @@ mod tests {
         for def in pads {
             assert!(items.contains(&Item::Option(def.key)), "{}", def.key);
         }
-        assert_eq!(groups(Tab::DualSense).iter().map(|g| g.title).collect::<Vec<_>>(), ["Controller", "Sound and light", "Touchpad"]);
+        assert_eq!(groups(Tab::DualSense).iter().map(|g| g.title).collect::<Vec<_>>(), ["Controle", "Som e luz", "Touchpad"]);
     }
 
     /// What a PS4 controller has too says so, and nothing else does: read from
@@ -934,20 +1007,20 @@ mod tests {
         for (at, a) in PAD_ACTIONS.iter().enumerate() {
             assert!(a.button < 16);
             let twice = PAD_ACTIONS[..at].iter().any(|b| b.set == a.set && b.button == a.button);
-            assert_eq!(twice, a.words.label == "Swim faster", "{}", a.words.label);
+            assert_eq!(twice, a.words.label == "Nadar mais rápido", "{}", a.words.label);
         }
         // "Aircraft bumper yaw" moves an aircraft's yaw and fire, nothing else.
         let moved: Vec<_> = PAD_ACTIONS.iter().map(|a| (a, a.with_bumper_yaw()))
             .filter(|(a, b)| a.button != b.button).map(|(a, b)| (a.set, a.words.label, b.button)).collect();
         let fly = Some(Set::Fly);
-        assert_eq!(moved, [(fly, "Yaw left", 4), (fly, "Yaw right", 5), (fly, "Fire", 0)]);
+        assert_eq!(moved, [(fly, "Leme esquerdo", 4), (fly, "Leme direito", 5), (fly, "Atirar", 0)]);
         assert_eq!(groups(Tab::Controller).iter().map(|g| g.title).collect::<Vec<_>>(),
-            ["On foot", "Combat", "Driving", "Flying", "Boats and swimming", "Phone and menus", "DualSense Edge", "Defaults"]);
-        assert_eq!(choice("controller_speaker", "on"), "Controller only");
-        assert_eq!(choice("controller_speaker", "both"), "Controller and main output");
-        assert_eq!(choice("controller_speaker", "off"), "Off");
-        assert_eq!(choice("controller_edge_left_fn", "d-pad up"), "D-pad up");
-        assert_eq!(choice("controller_edge_left_fn", "off"), "Off");
+            ["A pé", "Combate", "Direção", "Voo", "Barcos e natação", "Celular e menus", "DualSense Edge", "Padrões"]);
+        assert_eq!(choice("controller_speaker", "on"), "Apenas controle");
+        assert_eq!(choice("controller_speaker", "both"), "Controle e saída principal");
+        assert_eq!(choice("controller_speaker", "off"), "Desligado");
+        assert_eq!(choice("controller_edge_left_fn", "d-pad up"), "Direcional cima");
+        assert_eq!(choice("controller_edge_left_fn", "off"), "Desligado");
     }
 
     #[test]
@@ -979,23 +1052,23 @@ mod tests {
             let def = definitions().find(|s| s.key == key).unwrap();
             order(def).into_iter().map(|i| choice(key, def.choices[i].text)).collect::<Vec<_>>()
         };
-        assert_eq!(steps("texture_detail"), ["Quarter", "Half", "Full"]);
-        assert_eq!(steps("texture_sharpness"), ["Off", "Soft", "Sharp"]);
+        assert_eq!(steps("texture_detail"), ["Um quarto", "Metade", "Total"]);
+        assert_eq!(steps("texture_sharpness"), ["Desligado", "Suave", "Nítida"]);
         assert_eq!(steps("upscaler_mode"), [
-            "Ultra performance", "Performance", "Balanced", "Quality", "Ultra quality", "Native",
+            "Desempenho Ultra", "Desempenho", "Equilibrado", "Qualidade", "Qualidade Ultra", "Nativo",
         ]);
         assert_eq!(steps("neural_rendering_scale"), ["25%", "50%", "75%", "100%"]);
         assert_eq!(steps("neural_rendering_passes"), ["1x", "2x", "3x"]);
-        assert_eq!(steps("neural_rendering_style"), ["Natural", "Standard", "Cinematic"]);
-        assert_eq!(steps("neural_rendering_strength"), ["20%", "40%", "60%", "80%", "100%"]);
-        assert_eq!(steps("neural_rendering_skin_detail"), ["Auto", "0%", "25%", "50%", "75%", "100%"]);
-        assert_eq!(steps("neural_rendering_auto_mask"), ["Off", "On"]);
+        assert_eq!(steps("neural_rendering_style"), ["Natural", "Padrão", "Cinematográfico"]);
+        assert_eq!(steps("neural_rendering_strength"), ["20%", "40%", "60%", "80%", "100%", "150%", "200%", "300%"]);
+        assert_eq!(steps("neural_rendering_skin_detail"), ["Auto", "0%", "25%", "50%", "75%", "100%", "150%", "200%"]);
+        assert_eq!(steps("neural_rendering_auto_mask"), ["Desligado", "Ligado"]);
         assert_eq!(steps("panel_key"), [
             "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F11", "F12", "Insert",
-            "Home", "End", "Page Up", "Page Down", "Pause", "Scroll Lock", "Print Screen", "Off",
+            "Home", "End", "Page Up", "Page Down", "Pause", "Scroll Lock", "Print Screen", "Desligado",
         ]);
-        assert_eq!(steps("perf_alerts"), ["Off", "Auto", "Always"]);
-        assert_eq!(steps("display_mode"), ["Windowed", "Borderless"]);
+        assert_eq!(steps("perf_alerts"), ["Desligado", "Auto", "Sempre"]);
+        assert_eq!(steps("display_mode"), ["Janela", "Sem bordas"]);
         let scales = steps("scaling_mode");
         assert_eq!(scales[0], "1/2");
         assert_eq!(scales.last().unwrap(), "1/1");

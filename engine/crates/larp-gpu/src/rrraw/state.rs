@@ -1559,13 +1559,13 @@ pub fn running() -> bool {
 /// For the settings menu: how raw reflections stand in this run; empty where they are not asked for.
 pub fn status() -> String {
     match phase() {
-        Phase::Raw => "Active. DLSS and Ray Reconstruction stay on while they run.",
+        Phase::Raw => "Ativo. DLSS e Ray Reconstruction permanecem ligados enquanto rodar.",
         Phase::Asked | Phase::Turned if overdue() => {
-            "A part of them failed and they could not be switched off. Restart the game."
+            "Uma parte falhou e não pôde ser desligada. Reinicie o jogo."
         }
-        Phase::Asked | Phase::Turned => "A part of them failed. Switching to the game's own filters.",
-        Phase::Stopped => "Stopped for this run, the game's own filters are back. The next start tries again.",
-        Phase::None if configured() => "Not active. Needs DLSS with Ray Reconstruction at the start.",
+        Phase::Asked | Phase::Turned => "Uma parte falhou. Voltando aos filtros do jogo.",
+        Phase::Stopped => "Parado nesta execução; filtros originais ativos. Tentará ao reiniciar.",
+        Phase::None if configured() => "Inativo. Requer DLSS e Ray Reconstruction ao iniciar.",
         Phase::None => "",
     }
     .to_owned()
@@ -3663,7 +3663,7 @@ pub(crate) mod tests {
     fn stays_overdue() {
         assert!(overdue() && !watching());
         held();
-        assert!(status().contains("could not be switched off"), "{}", status());
+        assert!(status().contains("não pôde ser desligada"), "{}", status());
     }
 
     #[test]

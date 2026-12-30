@@ -72,7 +72,7 @@ pub(super) fn suspend_at(s: &mut State, now: Instant) {
     dirty |= std::mem::take(&mut s.menu.armed);
     if s.menu.rebind.take().is_some() | s.menu.pad_rebind.take().is_some() {
         mnk::set_capturing_rebind(false);
-        s.menu.report(Ok(()), "Rebind cancelled.");
+        s.menu.report(Ok(()), "Remapeamento cancelado.");
         dirty = true;
     }
     view::refresh(s, now, dirty);
@@ -241,15 +241,15 @@ fn capture(s: &mut State, escape: bool, confirming: bool, raw_vks: &[u8]) -> boo
     s.menu.rebind = None;
     s.menu.repeat = None;
     if vk == 0x1b {
-        s.menu.report(Ok(()), "Rebind cancelled.");
+        s.menu.report(Ok(()), "Remapeamento cancelado.");
     } else if vk != 0x2e && crate::modules::gameinput::shortcut(vk) {
         s.menu.report(
-            Err(format!("{} is used by a shortcut.", mnk::vk_name(vk))),
+            Err(format!("{} já é usada por um atalho.", mnk::vk_name(vk))),
             "",
         );
     } else {
         let binding = (vk != 0x2e).then_some(vk);
-        let message = if binding.is_some() { "Key bound." } else { "Binding cleared." };
+        let message = if binding.is_some() { "Tecla vinculada." } else { "Vínculo limpo." };
         s.menu.report(controls::bind(index, binding), message);
     }
     true
@@ -265,7 +265,7 @@ fn capture_button(s: &mut State, cancel: bool, confirming: bool, now: Instant) -
     if cancel || late {
         s.menu.pad_rebind = None;
         s.menu.repeat = None;
-        let said = if cancel { "Rebind cancelled." } else { "No button pressed in 5 seconds. Rebind cancelled." };
+        let said = if cancel { "Remapeamento cancelado." } else { "Nenhum botão pressionado em 5 segundos. Cancelado." };
         s.menu.report(Ok(()), said);
         return true;
     }

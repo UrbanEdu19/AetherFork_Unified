@@ -177,17 +177,17 @@ fn pools(account: &crate::hostmem::Account, used: u64) -> Vec<larp_overlay::Pool
             break;
         }
         let name = match pool {
-            Pool::Streamed => "Streamed",
-            Pool::Textures => "Textures",
-            Pool::Geometry => "Geometry",
+            Pool::Streamed => "Stream",
+            Pool::Textures => "Texturas",
+            Pool::Geometry => "Geometria",
             Pool::RayTracing => "Ray tracing",
-            Pool::Copies => "Copies",
-            Pool::Bind => "Bindings",
-            Pool::FrameGen => "Frame generation",
-            Pool::Sharpen => "Sharpening",
+            Pool::Copies => "Cópias",
+            Pool::Bind => "Vínculos",
+            Pool::FrameGen => "Ger. Quadros",
+            Pool::Sharpen => "Nitidez",
             Pool::RayReconstruction => "Ray Reconstruction",
             Pool::Upload => "Upload",
-            Pool::ReadBack => "Readback",
+            Pool::ReadBack => "Leitura GPU",
             Pool::FedHeap | Pool::Diagnostics | Pool::AliasPool => continue,
         };
         entries.push(larp_overlay::Pool { name: name.into(), bytes });
@@ -198,7 +198,7 @@ fn pools(account: &crate::hostmem::Account, used: u64) -> Vec<larp_overlay::Pool
             other += entries.pop().unwrap().bytes;
         }
         let at = entries.partition_point(|p| p.bytes >= other);
-        entries.insert(at, larp_overlay::Pool { name: "Other".into(), bytes: other });
+        entries.insert(at, larp_overlay::Pool { name: "Outros".into(), bytes: other });
     }
     entries
 }
@@ -817,15 +817,15 @@ mod sampler {
     fn frame_warp(fw: crate::framewarp::OverlayStats) -> FrameWarp {
         use crate::framewarp::WarpState;
         let (text, problem) = match fw.state {
-            WarpState::Ready => ("Ready", false),
-            WarpState::MissingDll => ("Missing Frame Warp library", true),
-            WarpState::NgxFailed => ("NVIDIA feature failed", true),
-            WarpState::BlockedByFg if !fw.with_fg => ("Off with frame generation", false),
-            WarpState::BlockedByFg => ("Incompatible frame generation", true),
-            WarpState::FieldRefused => ("Warp rejected", true),
-            WarpState::Stretched => ("Off while stretched", false),
-            WarpState::NoUiPlane => ("Off without UI plane", false),
-            WarpState::CalibratingMouse => ("Calibrating mouse", false),
+            WarpState::Ready => ("Pronto", false),
+            WarpState::MissingDll => ("Biblioteca Frame Warp ausente", true),
+            WarpState::NgxFailed => ("Falha no recurso NVIDIA", true),
+            WarpState::BlockedByFg if !fw.with_fg => ("Desligado com geração de quadros", false),
+            WarpState::BlockedByFg => ("Geração de quadros incompatível", true),
+            WarpState::FieldRefused => ("Warp recusado", true),
+            WarpState::Stretched => ("Desligado em tela esticada", false),
+            WarpState::NoUiPlane => ("Desligado sem plano de UI", false),
+            WarpState::CalibratingMouse => ("Calibrando mouse", false),
             WarpState::Active => return FrameWarp::Active {
                 input_age_ms: fw.age_ms,
                 gpu_ms: fw.gpu_us as f32 / 1000.0,
@@ -1049,7 +1049,7 @@ mod sampler {
             };
             assert_eq!(
                 frame_warp(stats),
-                FrameWarp::Note { text: "Off without UI plane".into(), problem: false }
+                FrameWarp::Note { text: "Desligado sem plano de UI".into(), problem: false }
             );
         }
 
@@ -1063,9 +1063,9 @@ mod sampler {
             account.pools[Pool::Upload as usize] = [0, 900 * mb];
             let parts = |used| super::super::pools(&account, used).into_iter()
                 .map(|p| (p.name, p.bytes / mb)).collect::<Vec<_>>();
-            assert_eq!(parts(600 * mb), [("Streamed".into(), 300), ("Other".into(), 197), ("Textures".into(), 103)]);
+            assert_eq!(parts(600 * mb), [("Stream".into(), 300), ("Outros".into(), 197), ("Texturas".into(), 103)]);
             // DXGI can lag the live accounts.
-            assert_eq!(parts(0), [("Streamed".into(), 300), ("Other".into(), 152), ("Textures".into(), 103)]);
+            assert_eq!(parts(0), [("Stream".into(), 300), ("Outros".into(), 152), ("Texturas".into(), 103)]);
         }
 
         #[test]
@@ -1076,11 +1076,11 @@ mod sampler {
             }
             let six = super::super::pools(&account, 6 << 30);
             assert_eq!(six.len(), 6);
-            assert!(six.iter().any(|p| p.name == "Bindings"));
+            assert!(six.iter().any(|p| p.name == "Vínculos"));
             account.pools[Pool::FedHeap as usize][0] = 1 << 30;
             let grouped = super::super::pools(&account, 8 << 30);
             assert_eq!(grouped.len(), 6);
-            assert_eq!(grouped[0], larp_overlay::Pool { name: "Other".into(), bytes: 3 << 30 });
+            assert_eq!(grouped[0], larp_overlay::Pool { name: "Outros".into(), bytes: 3 << 30 });
             assert_eq!(grouped.iter().map(|p| p.bytes).sum::<u64>(), 8 << 30);
         }
 
@@ -1109,8 +1109,8 @@ mod sampler {
                     panic!("unexpected metrics for {state:?}");
                 };
                 assert_eq!(flagged, problem);
-                assert_eq!(text.contains("Calibrating"), state == WarpState::CalibratingMouse);
-                assert_eq!(text == "Ready", state == WarpState::Ready);
+                assert_eq!(text.contains("Calibrando"), state == WarpState::CalibratingMouse);
+                assert_eq!(text == "Pronto", state == WarpState::Ready);
             }
             let disabled = OverlayStats { state: WarpState::BlockedByFg, with_fg: false, ..stats };
             assert!(matches!(frame_warp(disabled), FrameWarp::Note { problem: false, .. }));

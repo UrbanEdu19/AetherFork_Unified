@@ -81,8 +81,8 @@ fn a_pad_row_shows_its_buttons_and_is_pressed_like_a_key() {
     let one = control_rect(&row(vec![0], false), 100.0);
     let three = control_rect(&row(vec![0, 1, 2], false), 100.0);
     assert!(three.width >= one.width);
-    assert_eq!(pad_text(&[], false), "None");
-    assert_eq!(pad_text(&[3], true), "Press a button");
+    assert_eq!(pad_text(&[], false), "Nenhum");
+    assert_eq!(pad_text(&[3], true), "Pressione um botão");
     assert_eq!(pad_text(&[3], false), "");
     let mut view = page();
     view.rows[1] = setting("Jump", row(vec![2], false));

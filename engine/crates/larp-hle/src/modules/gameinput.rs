@@ -1012,7 +1012,7 @@ fn alert_key_waits_for_the_settings_menu() {
     set_perf_key(0);
     assert_eq!(press(&[0x78]), [0x78]);
     assert_eq!(press(&[ALERT_KEY, b'W']), [b'W']);
-    assert!(advisor::status().contains("hidden"), "{}", advisor::status());
+    assert!(advisor::status().contains("oculta"), "{}", advisor::status());
     std::fs::remove_file(path).unwrap();
 }
 

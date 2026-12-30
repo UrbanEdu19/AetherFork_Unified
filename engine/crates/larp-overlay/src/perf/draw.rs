@@ -126,7 +126,7 @@ fn resolution(c: &mut Canvas, t: &Theme, r: Rect, render: Option<([u32; 2], [u32
     if let Some(([w, h], [ow, oh])) = render {
         let from = fit(&format!("{w}×{h}"), VALUE, (end - r.x) * 0.5);
         let x = left(c, r.x, y, &from, VALUE, t.fg);
-        left(c, x, y, &fit(&format!(" to {ow}×{oh}"), LABEL, end - x), LABEL, t.muted);
+        left(c, x, y, &fit(&format!(" para {ow}×{oh}"), LABEL, end - x), LABEL, t.muted);
     }
 }
 
@@ -149,7 +149,7 @@ fn memory(c: &mut Canvas, t: &Theme, r: Rect, vram: &Vram) {
     let y = r.y + ROW / 2.0;
     left(c, r.x, y, "VRAM", LABEL, t.muted);
     let target = vram.target.filter(|&n| n > 0).unwrap_or(vram.budget);
-    let of = if target > 0 { format!(" of {:.1} GB", gb(target)) } else { " GB".into() };
+    let of = if target > 0 { format!(" de {:.1} GB", gb(target)) } else { " GB".into() };
     let end = right(c, r.right(), y, &of, LABEL, t.muted);
     let colour = if target > 0 && vram.used > target { t.warn } else { t.fg };
     right(c, end, y, &format!("{:.1}", gb(vram.used)), VALUE, colour);
@@ -203,6 +203,6 @@ mod tests {
         assert_eq!(badge_for("FSR", 3.0), "FSR 3x");
         assert_eq!(badge_for("DLSS", 3.99), "DLSS 4x");
         assert_eq!(badge_for("XeSS", 1.6), "XeSS 1.6x");
-        assert_eq!(badge_for("", 2.0), "Frame gen 2x");
+        assert_eq!(badge_for("", 2.0), "Ger. Quadros 2x");
     }
 }
